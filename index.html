@@ -49,6 +49,26 @@ const supabase = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+  async function login() {
+  const email = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    alert("Please enter email and password");
+    return;
+  }
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    alert("Login failed: " + error.message);
+  } else {
+    alert("Login successful! Welcome to MABWAS.");
+  }
+  }
 </script>
 </head>
 
