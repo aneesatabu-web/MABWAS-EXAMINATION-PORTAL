@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,40 +37,14 @@ button {
   color: white;
   border: none;
   border-radius: 6px;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
 }
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-const SUPABASE_URL = "https://pktvueetcapockyvycpo.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_i4AQIw5L6sPhMMRkotytUQ_ABu6yuBx";
-
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-  async function login() {
-  const email = document.getElementById("username").value;
-  const password = document.getElementById("password").value;
-
-  if (!email || !password) {
-    alert("Please enter email and password");
-    return;
-  }
-
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    alert("Login failed: " + error.message);
-  } else {
-    alert("Login successful! Welcome to MABWAS.");
-  }
-  }
-</script>
 </head>
 
 <body>
@@ -89,10 +64,64 @@ const supabase = window.supabase.createClient(
 <input type="email" id="username" placeholder="Administrator Email">
 <input type="password" id="password" placeholder="Password">
 
-<button type="button" onclick="login()">Login</button>
+<button type="button" id="loginButton">Login</button>
 
-<p>Teachers and Administrator</p>
+<p id="message">Teachers and Administrator</p>
 </main>
+
+<script>
+const SUPABASE_URL = "https://pktvueetcapockyvycpo.supabase.co";
+const SUPABASE_KEY = "sb_publishable_i4AQIw5L6sPhMMRkotytUQ_ABu6yuBx";
+
+let supabaseClient = null;
+
+if (window.supabase) {
+  supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+} else {
+  document.getElementById("message").textContent =
+    "Connection library failed to load. Please refresh.";
+}
+
+document.getElementById("loginButton").addEventListener("click", async function() {
+  const email = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const message = document.getElementById("message");
+  const button = document.getElementById("loginButton");
+
+  if (!supabaseClient) {
+    message.textContent = "Supabase connection is unavailable.";
+    return;
+  }
+
+  if (!email || !password) {
+    message.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Logging in...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      message.textContent = "Login failed: " + error.message;
+    } else {
+      message.textContent = "Login successful! Welcome to MABWAS.";
+    }
+  } catch (err) {
+    message.textContent = "Error: " + err.message;
+  }
+
+  button.disabled = false;
+});
+</script>
 
 </body>
 </html>
