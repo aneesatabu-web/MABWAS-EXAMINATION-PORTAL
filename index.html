@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MABWAS Examination Portal</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f2f4f7;
+  text-align: center;
+}
+header {
+  background: #075b42;
+  color: white;
+  padding: 30px 15px;
+}
+main {
+  background: white;
+  max-width: 400px;
+  margin: 40px auto;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #ccc;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  box-sizing: border-box;
+}
+button {
+  background: #075b42;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://pktvueetcapockyvycpo.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_i4AQIw5L6sPhMMRkotytUQ_ABu6yuBx";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+</head>
+
+<body>
+
+<header>
+<h1>MABWAS</h1>
+<h2>EXAMINATION PORTAL</h2>
+<p>Mu’assasatu Ahlil Baiti Wassahaba</p>
+<p>Zaria, Kaduna State, Nigeria</p>
+</header>
+
+<main>
+<h2>Welcome</h2>
+<p>Secure School Examination Management System</p>
+<h3>Login</h3>
+
+<input type="text" id="username" placeholder="Username">
+<input type="password" id="password" placeholder="Password">
+
+<button type="button">Login</button>
+
+<p>Teachers and Administrator</p>
+</main>
+
+</body>
+</html>
