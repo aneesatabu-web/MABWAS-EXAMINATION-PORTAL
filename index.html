@@ -6,50 +6,92 @@
 <title>MABWAS Examination Portal</title>
 
 <style>
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f2f4f7;
   text-align: center;
 }
+
 header {
   background: #075b42;
   color: white;
-  padding: 30px 15px;
+  padding: 25px 15px;
 }
+
 main {
   background: white;
-  max-width: 500px;
-  margin: 30px auto;
-  padding: 25px;
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 22px;
   border-radius: 12px;
   box-shadow: 0 2px 10px #ccc;
 }
+
 input, button, select {
   width: 100%;
   padding: 13px;
-  margin: 10px 0;
-  box-sizing: border-box;
+  margin: 9px 0;
+  border-radius: 6px;
 }
+
+input, select {
+  border: 1px solid #ccc;
+}
+
 button {
   background: #075b42;
   color: white;
   border: none;
-  border-radius: 6px;
   cursor: pointer;
 }
+
 button:disabled {
   opacity: 0.6;
+  cursor: not-allowed;
 }
+
 a {
   color: #075b42;
   cursor: pointer;
 }
+
 [hidden] {
   display: none !important;
 }
+
 #message {
   overflow-wrap: anywhere;
+  font-weight: bold;
+}
+
+.section {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #ddd;
+}
+
+.total-box {
+  background: #e8f5ee;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 12px 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.info {
+  background: #f2f4f7;
+  padding: 12px;
+  border-radius: 6px;
+  margin: 10px 0;
+}
+
+.small {
+  font-size: 13px;
+  color: #555;
 }
 </style>
 </head>
@@ -85,6 +127,7 @@ a {
 
 <p id="message"></p>
 
+<!-- ADMIN DASHBOARD -->
 <div id="adminDashboard" hidden>
 <h2>Administrator Dashboard</h2>
 <p>Welcome to MABWAS Examination Management System</p>
@@ -100,15 +143,73 @@ a {
 <button id="logoutBtn">Logout</button>
 </div>
 
+<!-- TEACHER DASHBOARD -->
 <div id="teacherDashboard" hidden>
 <h2>Teacher Dashboard</h2>
 <p>Welcome, <strong id="teacherWelcome"></strong></p>
 <p>Your assigned class:</p>
 <h3 id="teacherClassName"></h3>
 <p>You are logged in as a Teacher.</p>
+
+<button id="openResultsBtn">Enter Results</button>
 <button id="teacherLogoutBtn">Logout</button>
 </div>
 
+<!-- TEACHER RESULTS SECTION -->
+<div id="resultsSection" hidden>
+<h2>Enter Students' Results</h2>
+
+<div class="info">
+<p><strong>Assigned Class:</strong></p>
+<p id="resultsClassName"></p>
+<p><strong>Academic Session:</strong></p>
+<p id="currentSessionName">Loading...</p>
+</div>
+
+<label for="resultStudent">Select Student</label>
+<select id="resultStudent">
+<option value="">Loading students...</option>
+</select>
+
+<label for="resultSubject">Select Subject</label>
+<select id="resultSubject">
+<option value="">Loading subjects...</option>
+</select>
+
+<label for="resultTerm">Select Term</label>
+<select id="resultTerm">
+<option value="">Loading terms...</option>
+</select>
+
+<div class="section">
+<h3>Enter Marks</h3>
+
+<label for="ca1">CA 1 (Maximum 20)</label>
+<input type="number" id="ca1" min="0" max="20" placeholder="CA 1">
+
+<label for="ca2">CA 2 (Maximum 20)</label>
+<input type="number" id="ca2" min="0" max="20" placeholder="CA 2">
+
+<label for="exam">Examination (Maximum 60)</label>
+<input type="number" id="exam" min="0" max="60" placeholder="Examination">
+
+<div class="total-box">
+Total: <span id="totalMarks">0</span> / 100
+</div>
+
+<p id="gradePreview">Grade: -</p>
+
+<button id="saveResultBtn">Save Result</button>
+<button id="backFromResultsBtn">Back to Dashboard</button>
+</div>
+
+<p class="small">
+Please check all marks carefully before saving.
+Approved results cannot be edited by teachers.
+</p>
+</div>
+
+<!-- MANAGE TEACHERS -->
 <div id="teachersSection" hidden>
 <h2>Manage Teachers</h2>
 <p>Register a New Teacher</p>
@@ -143,7 +244,11 @@ const resetBox = document.getElementById("resetBox");
 const dashboard = document.getElementById("adminDashboard");
 const teacherDashboard = document.getElementById("teacherDashboard");
 const teachersSection = document.getElementById("teachersSection");
+const resultsSection = document.getElementById("resultsSection");
 const message = document.getElementById("message");
+
+let currentProfile = null;
+let currentSession = null;
 
 function hideAllSections() {
   loginBox.hidden = true;
@@ -151,6 +256,7 @@ function hideAllSections() {
   dashboard.hidden = true;
   teacherDashboard.hidden = true;
   teachersSection.hidden = true;
+  resultsSection.hidden = true;
 }
 
 function showReset() {
@@ -159,6 +265,7 @@ function showReset() {
   message.textContent = "Enter your new password.";
 }
 
+/* LOAD USER DASHBOARD */
 async function showDashboard() {
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
@@ -183,6 +290,7 @@ async function showDashboard() {
     return;
   }
 
+  currentProfile = profile;
   hideAllSections();
 
   if (profile.role === "admin") {
@@ -194,16 +302,19 @@ async function showDashboard() {
     document.getElementById("teacherWelcome").textContent =
       profile.full_name || "Teacher";
 
-    const { data: classData } = await supabaseClient
-      .from("classes")
-      .select("name")
-      .eq("id", profile.class_id)
-      .single();
+    const { data: classData, error: classError } =
+      await supabaseClient
+        .from("classes")
+        .select("name")
+        .eq("id", profile.class_id)
+        .single();
 
     document.getElementById("teacherClassName").textContent =
       classData ? classData.name : "Class not assigned";
 
-    message.textContent = "Teacher login successful.";
+    message.textContent = classError
+      ? "Teacher login successful, but class could not be loaded."
+      : "Teacher login successful.";
   } else {
     message.textContent = "Account role not recognized.";
     await supabaseClient.auth.signOut();
@@ -211,6 +322,7 @@ async function showDashboard() {
   }
 }
 
+/* LOAD CLASSES */
 async function loadClasses() {
   const classSelect = document.getElementById("teacherClass");
 
@@ -239,6 +351,7 @@ async function loadClasses() {
 
 loadClasses();
 
+/* PASSWORD RECOVERY */
 async function checkRecovery() {
   const { data } = await supabaseClient.auth.getSession();
 
@@ -255,6 +368,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
 
 checkRecovery();
 
+/* LOGIN */
 document.getElementById("loginBtn").onclick = async () => {
   const loginName = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
@@ -282,6 +396,7 @@ document.getElementById("loginBtn").onclick = async () => {
   }
 };
 
+/* FORGOT PASSWORD */
 document.getElementById("forgotBtn").onclick = async () => {
   const email = document.getElementById("email").value.trim();
 
@@ -303,6 +418,7 @@ document.getElementById("forgotBtn").onclick = async () => {
     : "Password reset link sent to your email.";
 };
 
+/* SAVE NEW PASSWORD */
 document.getElementById("savePassword").onclick = async () => {
   const password = document.getElementById("newPassword").value;
   const confirm = document.getElementById("confirmPassword").value;
@@ -331,13 +447,14 @@ document.getElementById("savePassword").onclick = async () => {
   }
 };
 
+/* MANAGE TEACHERS */
 document.getElementById("manageTeachersBtn").onclick = async () => {
   dashboard.hidden = true;
   teachersSection.hidden = false;
   await loadClasses();
 };
 
-/* READ ACTUAL EDGE FUNCTION ERROR */
+/* READ EDGE FUNCTION ERROR */
 async function getFunctionErrorDetails(error) {
   if (error && error.context) {
     try {
@@ -369,7 +486,7 @@ async function getFunctionErrorDetails(error) {
   return error?.message || "Unknown error";
 }
 
-/* CREATE TEACHER ACCOUNT */
+/* CREATE TEACHER */
 document.getElementById("createTeacherBtn").onclick = async () => {
   const full_name =
     document.getElementById("teacherFullName").value.trim();
@@ -446,6 +563,298 @@ document.getElementById("backToDashboard").onclick = () => {
   dashboard.hidden = false;
 };
 
+/* OPEN TEACHER RESULTS */
+document.getElementById("openResultsBtn").onclick = async () => {
+  if (!currentProfile || currentProfile.role !== "teacher" ||
+      !currentProfile.class_id) {
+    message.textContent = "Teacher class assignment not found.";
+    return;
+  }
+
+  teacherDashboard.hidden = true;
+  resultsSection.hidden = false;
+  message.textContent = "Loading result entry details...";
+
+  document.getElementById("resultsClassName").textContent =
+    document.getElementById("teacherClassName").textContent;
+
+  await loadResultEntryData();
+};
+
+/* LOAD STUDENTS, SUBJECTS, TERMS AND CURRENT SESSION */
+async function loadResultEntryData() {
+  const studentSelect = document.getElementById("resultStudent");
+  const subjectSelect = document.getElementById("resultSubject");
+  const termSelect = document.getElementById("resultTerm");
+
+  studentSelect.innerHTML = '<option value="">Loading students...</option>';
+  subjectSelect.innerHTML = '<option value="">Loading subjects...</option>';
+  termSelect.innerHTML = '<option value="">Loading terms...</option>';
+
+  const classId = currentProfile.class_id;
+
+  const [studentsResponse, subjectsResponse, termsResponse, sessionResponse] =
+    await Promise.all([
+      supabaseClient
+        .from("students")
+        .select("id, full_name, registration_number")
+        .eq("class_id", classId)
+        .eq("is_active", true)
+        .order("full_name"),
+
+      supabaseClient
+        .from("subjects")
+        .select("id, name")
+        .order("name"),
+
+      supabaseClient
+        .from("terms")
+        .select("id, term_number, term_name")
+        .order("term_number"),
+
+      supabaseClient
+        .from("academic_sessions")
+        .select("id, session_name")
+        .eq("is_current", true)
+        .maybeSingle()
+    ]);
+
+  if (studentsResponse.error) {
+    studentSelect.innerHTML = '<option value="">Could not load students</option>';
+    message.textContent = "Students error: " + studentsResponse.error.message;
+    return;
+  }
+
+  if (subjectsResponse.error) {
+    subjectSelect.innerHTML = '<option value="">Could not load subjects</option>';
+    message.textContent = "Subjects error: " + subjectsResponse.error.message;
+    return;
+  }
+
+  if (termsResponse.error) {
+    termSelect.innerHTML = '<option value="">Could not load terms</option>';
+    message.textContent = "Terms error: " + termsResponse.error.message;
+    return;
+  }
+
+  if (sessionResponse.error || !sessionResponse.data) {
+    document.getElementById("currentSessionName").textContent =
+      "No current session found";
+    message.textContent =
+      "Please ask the Administrator to set the current academic session.";
+    return;
+  }
+
+  currentSession = sessionResponse.data;
+
+  document.getElementById("currentSessionName").textContent =
+    currentSession.session_name;
+
+  studentSelect.innerHTML = '<option value="">Select Student</option>';
+
+  studentsResponse.data.forEach((student) => {
+    const option = document.createElement("option");
+    option.value = student.id;
+
+    option.textContent = student.registration_number
+      ? student.full_name + " (" + student.registration_number + ")"
+      : student.full_name;
+
+    studentSelect.appendChild(option);
+  });
+
+  subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+
+  subjectsResponse.data.forEach((subject) => {
+    const option = document.createElement("option");
+    option.value = subject.id;
+    option.textContent = subject.name;
+    subjectSelect.appendChild(option);
+  });
+
+  termSelect.innerHTML = '<option value="">Select Term</option>';
+
+  termsResponse.data.forEach((term) => {
+    const option = document.createElement("option");
+    option.value = term.term_name;
+    option.textContent = term.term_name;
+    termSelect.appendChild(option);
+  });
+
+  if (studentsResponse.data.length === 0) {
+    message.textContent = "There are no active students in your assigned class yet.";
+  } else {
+    message.textContent = "Result entry is ready.";
+  }
+
+  clearMarks();
+}
+
+/* CALCULATE TOTAL AND GRADE */
+function getGrade(total) {
+  if (total >= 70) return "A - Excellent";
+  if (total >= 60) return "B - Very Good";
+  if (total >= 50) return "C - Good";
+  if (total >= 45) return "D - Pass";
+  if (total >= 40) return "E - Weak Pass";
+  return "F - Fail";
+}
+
+function calculateTotal() {
+  const ca1 = Number(document.getElementById("ca1").value || 0);
+  const ca2 = Number(document.getElementById("ca2").value || 0);
+  const exam = Number(document.getElementById("exam").value || 0);
+
+  const total = ca1 + ca2 + exam;
+
+  document.getElementById("totalMarks").textContent = total;
+  document.getElementById("gradePreview").textContent =
+    "Grade: " + getGrade(total);
+}
+
+["ca1", "ca2", "exam"].forEach((id) => {
+  document.getElementById(id).addEventListener("input", calculateTotal);
+});
+
+function clearMarks() {
+  document.getElementById("ca1").value = "";
+  document.getElementById("ca2").value = "";
+  document.getElementById("exam").value = "";
+  document.getElementById("totalMarks").textContent = "0";
+  document.getElementById("gradePreview").textContent = "Grade: -";
+}
+
+/* SAVE RESULT */
+document.getElementById("saveResultBtn").onclick = async () => {
+  if (!currentProfile || currentProfile.role !== "teacher") {
+    message.textContent = "Only teachers can use this section.";
+    return;
+  }
+
+  if (!currentSession) {
+    message.textContent = "No current academic session is available.";
+    return;
+  }
+
+  const studentId = document.getElementById("resultStudent").value;
+  const subjectId = document.getElementById("resultSubject").value;
+  const term = document.getElementById("resultTerm").value;
+
+  const ca1Input = document.getElementById("ca1").value;
+  const ca2Input = document.getElementById("ca2").value;
+  const examInput = document.getElementById("exam").value;
+
+  if (!studentId || !subjectId || !term ||
+      ca1Input === "" || ca2Input === "" || examInput === "") {
+    message.textContent = "Please complete all fields and marks.";
+    return;
+  }
+
+  const ca1 = Number(ca1Input);
+  const ca2 = Number(ca2Input);
+  const exam = Number(examInput);
+
+  if (!Number.isInteger(ca1) || ca1 < 0 || ca1 > 20) {
+    message.textContent = "CA 1 must be a whole number between 0 and 20.";
+    return;
+  }
+
+  if (!Number.isInteger(ca2) || ca2 < 0 || ca2 > 20) {
+    message.textContent = "CA 2 must be a whole number between 0 and 20.";
+    return;
+  }
+
+  if (!Number.isInteger(exam) || exam < 0 || exam > 60) {
+    message.textContent = "Examination must be a whole number between 0 and 60.";
+    return;
+  }
+
+  const button = document.getElementById("saveResultBtn");
+  button.disabled = true;
+  button.textContent = "Saving...";
+  message.textContent = "Checking existing result...";
+
+  try {
+    const { data: existing, error: checkError } = await supabaseClient
+      .from("results")
+      .select("id, is_approved")
+      .eq("student_id", studentId)
+      .eq("subject_id", subjectId)
+      .eq("term", term)
+      .eq("session", currentSession.session_name)
+      .maybeSingle();
+
+    if (checkError) {
+      throw new Error("Could not check existing result: " + checkError.message);
+    }
+
+    if (existing && existing.is_approved) {
+      throw new Error(
+        "This result has already been approved. Contact the Examination Officer."
+      );
+    }
+
+    const resultData = {
+      student_id: studentId,
+      subject_id: subjectId,
+      term: term,
+      session: currentSession.session_name,
+      ca1: ca1,
+      ca2: ca2,
+      exam: exam,
+      class_id: currentProfile.class_id
+    };
+
+    let saveResponse;
+
+    if (existing) {
+      saveResponse = await supabaseClient
+        .from("results")
+        .update(resultData)
+        .eq("id", existing.id)
+        .eq("is_approved", false)
+        .select()
+        .single();
+    } else {
+      saveResponse = await supabaseClient
+        .from("results")
+        .insert(resultData)
+        .select()
+        .single();
+    }
+
+    if (saveResponse.error) {
+      throw new Error(saveResponse.error.message);
+    }
+
+    if (!saveResponse.data) {
+      throw new Error("Result was not saved. Please contact the Administrator.");
+    }
+
+    const total = ca1 + ca2 + exam;
+
+    message.textContent =
+      "Result saved successfully! Total: " + total +
+      "/100. Grade: " + getGrade(total);
+
+    clearMarks();
+
+  } catch (error) {
+    message.textContent = "Save error: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Result";
+  }
+};
+
+/* BACK FROM RESULTS */
+document.getElementById("backFromResultsBtn").onclick = () => {
+  resultsSection.hidden = true;
+  teacherDashboard.hidden = false;
+  message.textContent = "Teacher Dashboard.";
+};
+
+/* LOGOUT */
 async function logoutUser() {
   const { error } = await supabaseClient.auth.signOut();
 
@@ -454,10 +863,15 @@ async function logoutUser() {
     return;
   }
 
+  currentProfile = null;
+  currentSession = null;
+
   hideAllSections();
   loginBox.hidden = false;
+
   document.getElementById("email").value = "";
   document.getElementById("password").value = "";
+
   message.textContent = "You have logged out successfully.";
 }
 
