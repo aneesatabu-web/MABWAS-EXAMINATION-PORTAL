@@ -81,7 +81,12 @@ a {
   <p>Welcome to MABWAS Examination Management System</p>
 
   <hr>
-  <button>Manage Teachers</button>
+  <button id="manageTeachersBtn">Manage Teachers</button>
+  <div id="teachersSection" style="display:none;">
+  <h3>Manage Teachers</h3>
+  <p>Teacher Management Section</p>
+  <button id="backToDashboard">Back to Dashboard</button>
+  </div>
   <button>Manage Students</button>
   <button>Manage Classes</button>
   <button>Manage Subjects</button>
@@ -200,6 +205,15 @@ document.getElementById("logoutBtn").onclick = async () => {
   document.getElementById("adminDashboard").style.display = "none";
   loginBox.style.display = "block";
   message.textContent = "You have logged out successfully.";
+};
+  document.getElementById("manageTeachersBtn").onclick = () => {
+  document.getElementById("adminDashboard").style.display = "none";
+  document.getElementById("teachersSection").style.display = "block";
+};
+
+document.getElementById("backToDashboard").onclick = () => {
+  document.getElementById("teachersSection").style.display = "none";
+  document.getElementById("adminDashboard").style.display = "block";
 };
 
 </script>
