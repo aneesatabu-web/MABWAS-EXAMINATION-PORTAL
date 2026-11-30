@@ -138,9 +138,14 @@ document.getElementById("loginBtn").onclick = async () => {
     password
   });
 
-  message.textContent = error
-    ? "Login failed: " + error.message
-    : "Login successful! Welcome to MABWAS.";
+  if (error) {
+  message.textContent = "Login failed: " + error.message;
+} else {
+  message.textContent = "Login successful! Welcome to MABWAS.";
+  loginBox.style.display = "none";
+  resetBox.style.display = "none";
+  document.getElementById("adminDashboard").style.display = "block";
+  }
 };
 
 document.getElementById("forgotBtn").onclick = async () => {
@@ -154,7 +159,7 @@ document.getElementById("forgotBtn").onclick = async () => {
   const { error } = await supabaseClient.auth.resetPasswordForEmail(
     email,
     {
-      redirectTo: "https://mabwas-examination-portal-5ofi.netlify.app/"
+      redirectTo: "https://mabwas-examination-portal.aneesatabu.workers.dev/"
     }
   );
 
@@ -190,7 +195,12 @@ document.getElementById("savePassword").onclick = async () => {
     loginBox.style.display = "block";
   }
 };
-</script>
+document.getElementById("logoutBtn").onclick = async () => {
+  await supabaseClient.auth.signOut();
+  document.getElementById("adminDashboard").style.display = "none";
+  loginBox.style.display = "block";
+  message.textContent = "You have logged out successfully.";
+};
 
 </body>
 </html>
