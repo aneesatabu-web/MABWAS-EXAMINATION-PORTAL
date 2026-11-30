@@ -25,7 +25,7 @@ main {
   border-radius: 12px;
   box-shadow: 0 2px 10px #ccc;
 }
-input, button {
+input, button, select {
   width: 100%;
   padding: 13px;
   margin: 10px 0;
@@ -37,6 +37,9 @@ button {
   border: none;
   border-radius: 6px;
   cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
 }
 a {
   color: #075b42;
@@ -67,10 +70,10 @@ a {
 
 <div id="loginBox">
 <h3>Login</h3>
-<input type="email" id="email" placeholder="Administrator Email">
+<input type="text" id="email" placeholder="Administrator Email or Teacher Username">
 <input type="password" id="password" placeholder="Password">
 <button id="loginBtn">Login</button>
-<p><a id="forgotBtn">Forgot Password?</a></p>
+<p><a id="forgotBtn">Forgot Administrator Password?</a></p>
 </div>
 
 <div id="resetBox" hidden>
@@ -98,8 +101,17 @@ a {
 <button id="logoutBtn">Logout</button>
 </div>
 
-<!-- TEACHERS SECTION -->
+<!-- TEACHER DASHBOARD -->
+<div id="teacherDashboard" hidden>
+<h2>Teacher Dashboard</h2>
+<p>Welcome, <strong id="teacherWelcome"></strong></p>
+<p>Your assigned class:</p>
+<h3 id="teacherClassName"></h3>
+<p>You are logged in as a Teacher.</p>
+<button id="teacherLogoutBtn">Logout</button>
+</div>
 
+<!-- TEACHER REGISTRATION -->
 <div id="teachersSection" hidden>
 <h2>Manage Teachers</h2>
 <p>Register a New Teacher</p>
@@ -108,25 +120,16 @@ a {
 
 <input type="text" id="teacherUsername" placeholder="Username">
 
-<input type="password" id="teacherPassword" placeholder="Temporary Password">
+<input type="password" id="teacherPassword" placeholder="Temporary Password (at least 8 characters)">
 
 <select id="teacherClass">
-  <option value="">Select Class</option>
-  <option>Abdullahi Bin Mas'ud</option>
-  <option>Anas Bin Malik</option>
-  <option>Mus'ab Bin Umair</option>
-  <option>Abubakar Siddiq</option>
-  <option>Salim Maula Abi Khuzaifa</option>
-  <option>Umar Bin Khaddab</option>
-  <option>Mu'az Bin Jabal</option>
-  <option>Usman Bin Affan</option>
+  <option value="">Loading classes...</option>
 </select>
 
 <button id="createTeacherBtn">Create Teacher Account</button>
 
 <button id="backToDashboard">Back to Dashboard</button>
 </div>
-
 
 </main>
 
@@ -144,29 +147,102 @@ const supabaseClient = window.supabase.createClient(
 const loginBox = document.getElementById("loginBox");
 const resetBox = document.getElementById("resetBox");
 const dashboard = document.getElementById("adminDashboard");
+const teacherDashboard = document.getElementById("teacherDashboard");
 const teachersSection = document.getElementById("teachersSection");
 const message = document.getElementById("message");
 
-function showDashboard() {
+function hideAllSections() {
   loginBox.hidden = true;
   resetBox.hidden = true;
+  dashboard.hidden = true;
+  teacherDashboard.hidden = true;
   teachersSection.hidden = true;
-  dashboard.hidden = false;
 }
 
 function showReset() {
-  loginBox.hidden = true;
+  hideAllSections();
   resetBox.hidden = false;
-  dashboard.hidden = true;
-  teachersSection.hidden = true;
   message.textContent = "Enter your new password.";
 }
 
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  if (event === "PASSWORD_RECOVERY") {
-    showReset();
+async function showDashboard() {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "Please login again.";
+    return;
   }
-});
+
+  const userId = userData.user.id;
+
+  const { data: profile, error } = await supabaseClient
+    .from("user_profiles")
+    .select("full_name, role, class_id")
+    .eq("id", userId)
+    .single();
+
+  if (error || !profile) {
+    message.textContent = "User profile not found.";
+    await supabaseClient.auth.signOut();
+    loginBox.hidden = false;
+    return;
+  }
+
+  hideAllSections();
+
+  if (profile.role === "admin") {
+    dashboard.hidden = false;
+    message.textContent = "Administrator login successful.";
+  } else if (profile.role === "teacher") {
+    teacherDashboard.hidden = false;
+    document.getElementById("teacherWelcome").textContent =
+      profile.full_name || "Teacher";
+
+    const { data: classData } = await supabaseClient
+      .from("classes")
+      .select("name")
+      .eq("id", profile.class_id)
+      .single();
+
+    document.getElementById("teacherClassName").textContent =
+      classData ? classData.name : "Class not assigned";
+
+    message.textContent = "Teacher login successful.";
+  } else {
+    message.textContent = "Account role not recognized.";
+    await supabaseClient.auth.signOut();
+    loginBox.hidden = false;
+  }
+}
+
+// Load real class IDs from Supabase
+async function loadClasses() {
+  const classSelect = document.getElementById("teacherClass");
+
+  const { data, error } = await supabaseClient
+    .from("classes")
+    .select("id, name")
+    .order("name");
+
+  if (error) {
+    classSelect.innerHTML =
+      '<option value="">Unable to load classes</option>';
+    return;
+  }
+
+  classSelect.innerHTML =
+    '<option value="">Select Class</option>';
+
+  data.forEach((schoolClass) => {
+    const option = document.createElement("option");
+    option.value = schoolClass.id;
+    option.textContent = schoolClass.name;
+    classSelect.appendChild(option);
+  });
+}
+
+loadClasses();
 
 async function checkRecovery() {
   const { data } = await supabaseClient.auth.getSession();
@@ -176,39 +252,56 @@ async function checkRecovery() {
   }
 }
 
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    showReset();
+  }
+});
+
 checkRecovery();
 
+// LOGIN: Administrator email or Teacher username
 document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
+  const loginName = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
+
+  if (!loginName || !password) {
+    message.textContent = "Enter your username/email and password.";
+    return;
+  }
+
+  const loginEmail = loginName.includes("@")
+    ? loginName
+    : loginName.toLowerCase() + "@mabwas.invalid";
 
   message.textContent = "Logging in...";
 
   const { error } = await supabaseClient.auth.signInWithPassword({
-    email,
+    email: loginEmail,
     password
   });
 
   if (error) {
     message.textContent = "Login failed: " + error.message;
   } else {
-    message.textContent = "Login successful! Welcome to MABWAS.";
-    showDashboard();
+    await showDashboard();
   }
 };
 
+// ADMINISTRATOR PASSWORD RECOVERY
 document.getElementById("forgotBtn").onclick = async () => {
   const email = document.getElementById("email").value.trim();
 
-  if (!email) {
-    message.textContent = "Enter your email first.";
+  if (!email || !email.includes("@")) {
+    message.textContent = "Enter the administrator email first.";
     return;
   }
 
   const { error } = await supabaseClient.auth.resetPasswordForEmail(
     email,
     {
-      redirectTo: "https://mabwas-examination-portal.aneesatabu.workers.dev/"
+      redirectTo:
+        "https://mabwas-examination-portal.aneesatabu.workers.dev/"
     }
   );
 
@@ -217,6 +310,7 @@ document.getElementById("forgotBtn").onclick = async () => {
     : "Password reset link sent to your email.";
 };
 
+// SAVE NEW PASSWORD
 document.getElementById("savePassword").onclick = async () => {
   const password = document.getElementById("newPassword").value;
   const confirm = document.getElementById("confirmPassword").value;
@@ -238,24 +332,93 @@ document.getElementById("savePassword").onclick = async () => {
   if (error) {
     message.textContent = error.message;
   } else {
-    message.textContent = "Password changed successfully. You can now login.";
+    message.textContent = "Password changed successfully.";
     await supabaseClient.auth.signOut();
     resetBox.hidden = true;
     loginBox.hidden = false;
   }
 };
 
-document.getElementById("manageTeachersBtn").onclick = () => {
+// OPEN TEACHER REGISTRATION
+document.getElementById("manageTeachersBtn").onclick = async () => {
   dashboard.hidden = true;
   teachersSection.hidden = false;
+  await loadClasses();
 };
 
+// CREATE TEACHER ACCOUNT
+document.getElementById("createTeacherBtn").onclick = async () => {
+  const full_name =
+    document.getElementById("teacherFullName").value.trim();
+
+  const username =
+    document.getElementById("teacherUsername").value.trim();
+
+  const password =
+    document.getElementById("teacherPassword").value;
+
+  const class_id =
+    document.getElementById("teacherClass").value;
+
+  if (!full_name || !username || !password || !class_id) {
+    message.textContent = "Please complete all teacher details.";
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent = "Password must be at least 8 characters.";
+    return;
+  }
+
+  const button = document.getElementById("createTeacherBtn");
+  button.disabled = true;
+  button.textContent = "Creating account...";
+  message.textContent = "Please wait...";
+
+  const { data, error } = await supabaseClient.functions.invoke(
+    "create-teacher-",
+    {
+      body: {
+        full_name,
+        username,
+        password,
+        class_id
+      }
+    }
+  );
+
+  button.disabled = false;
+  button.textContent = "Create Teacher Account";
+
+  if (error) {
+    message.textContent =
+      "Could not create teacher: " + error.message;
+    return;
+  }
+
+  if (!data || !data.success) {
+    message.textContent =
+      data?.error || "Teacher account creation failed.";
+    return;
+  }
+
+  message.textContent =
+    "Teacher account created successfully. Username: " + data.username;
+
+  document.getElementById("teacherFullName").value = "";
+  document.getElementById("teacherUsername").value = "";
+  document.getElementById("teacherPassword").value = "";
+  document.getElementById("teacherClass").value = "";
+};
+
+// BACK TO DASHBOARD
 document.getElementById("backToDashboard").onclick = () => {
   teachersSection.hidden = true;
   dashboard.hidden = false;
 };
 
-document.getElementById("logoutBtn").onclick = async () => {
+// LOGOUT
+async function logoutUser() {
   const { error } = await supabaseClient.auth.signOut();
 
   if (error) {
@@ -263,11 +426,16 @@ document.getElementById("logoutBtn").onclick = async () => {
     return;
   }
 
-  dashboard.hidden = true;
-  teachersSection.hidden = true;
+  hideAllSections();
   loginBox.hidden = false;
+  document.getElementById("email").value = "";
+  document.getElementById("password").value = "";
   message.textContent = "You have logged out successfully.";
-};
+}
+
+document.getElementById("logoutBtn").onclick = logoutUser;
+document.getElementById("teacherLogoutBtn").onclick = logoutUser;
+
 </script>
 
 </body>
