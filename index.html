@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,8 +20,8 @@ header {
 }
 main {
   background: white;
-  max-width: 400px;
-  margin: 40px auto;
+  max-width: 500px;
+  margin: 30px auto;
   padding: 25px;
   border-radius: 12px;
   box-shadow: 0 2px 10px #ccc;
@@ -36,13 +37,18 @@ button {
   color: white;
   border: none;
   border-radius: 6px;
+  cursor: pointer;
 }
 a {
   color: #075b42;
   cursor: pointer;
 }
-#resetBox { display: none; }
-#message { overflow-wrap: anywhere; }
+[hidden] {
+  display: none !important;
+}
+#message {
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
 
@@ -56,6 +62,7 @@ a {
 </header>
 
 <main>
+
 <h2>Welcome</h2>
 <p>Secure School Examination Management System</p>
 
@@ -67,7 +74,7 @@ a {
 <p><a id="forgotBtn">Forgot Password?</a></p>
 </div>
 
-<div id="resetBox">
+<div id="resetBox" hidden>
 <h3>Create New Password</h3>
 <input type="password" id="newPassword" placeholder="Enter New Password">
 <input type="password" id="confirmPassword" placeholder="Confirm New Password">
@@ -76,25 +83,29 @@ a {
 
 <p id="message"></p>
 
-<div id="adminDashboard" style="display:none;">
-  <h2>Administrator Dashboard</h2>
-  <p>Welcome to MABWAS Examination Management System</p>
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboard" hidden>
+<h2>Administrator Dashboard</h2>
+<p>Welcome to MABWAS Examination Management System</p>
+<hr>
 
-  <hr>
-  <button id="manageTeachersBtn">Manage Teachers</button>
-  <div id="teachersSection" style="display:none;">
-  <h3>Manage Teachers</h3>
-  <p>Teacher Management Section</p>
-  <button id="backToDashboard">Back to Dashboard</button>
-  </div>
-  <button>Manage Students</button>
-  <button>Manage Classes</button>
-  <button>Manage Subjects</button>
-  <button>Enter Results</button>
-  <button>Approve Results</button>
-  <button>Generate Report Sheets</button>
-  <button id="logoutBtn">Logout</button>
+<button id="manageTeachersBtn">Manage Teachers</button>
+<button>Manage Students</button>
+<button>Manage Classes</button>
+<button>Manage Subjects</button>
+<button>Enter Results</button>
+<button>Approve Results</button>
+<button>Generate Report Sheets</button>
+<button id="logoutBtn">Logout</button>
 </div>
+
+<!-- TEACHERS SECTION -->
+<div id="teachersSection" hidden>
+<h2>Manage Teachers</h2>
+<p>Teacher Management Section</p>
+<button id="backToDashboard">Back to Dashboard</button>
+</div>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -110,11 +121,22 @@ const supabaseClient = window.supabase.createClient(
 
 const loginBox = document.getElementById("loginBox");
 const resetBox = document.getElementById("resetBox");
+const dashboard = document.getElementById("adminDashboard");
+const teachersSection = document.getElementById("teachersSection");
 const message = document.getElementById("message");
 
+function showDashboard() {
+  loginBox.hidden = true;
+  resetBox.hidden = true;
+  teachersSection.hidden = true;
+  dashboard.hidden = false;
+}
+
 function showReset() {
-  loginBox.style.display = "none";
-  resetBox.style.display = "block";
+  loginBox.hidden = true;
+  resetBox.hidden = false;
+  dashboard.hidden = true;
+  teachersSection.hidden = true;
   message.textContent = "Enter your new password.";
 }
 
@@ -138,18 +160,18 @@ document.getElementById("loginBtn").onclick = async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
+  message.textContent = "Logging in...";
+
   const { error } = await supabaseClient.auth.signInWithPassword({
     email,
     password
   });
 
   if (error) {
-  message.textContent = "Login failed: " + error.message;
-} else {
-  message.textContent = "Login successful! Welcome to MABWAS.";
-  loginBox.style.display = "none";
-  resetBox.style.display = "none";
-  document.getElementById("adminDashboard").style.display = "block";
+    message.textContent = "Login failed: " + error.message;
+  } else {
+    message.textContent = "Login successful! Welcome to MABWAS.";
+    showDashboard();
   }
 };
 
@@ -196,26 +218,35 @@ document.getElementById("savePassword").onclick = async () => {
   } else {
     message.textContent = "Password changed successfully. You can now login.";
     await supabaseClient.auth.signOut();
-    resetBox.style.display = "none";
-    loginBox.style.display = "block";
+    resetBox.hidden = true;
+    loginBox.hidden = false;
   }
 };
-document.getElementById("logoutBtn").onclick = async () => {
-  await supabaseClient.auth.signOut();
-  document.getElementById("adminDashboard").style.display = "none";
-  loginBox.style.display = "block";
-  message.textContent = "You have logged out successfully.";
-};
-  document.getElementById("manageTeachersBtn").onclick = () => {
-  document.getElementById("adminDashboard").style.display = "none";
-  document.getElementById("teachersSection").style.display = "block";
+
+document.getElementById("manageTeachersBtn").onclick = () => {
+  dashboard.hidden = true;
+  teachersSection.hidden = false;
 };
 
 document.getElementById("backToDashboard").onclick = () => {
-  document.getElementById("teachersSection").style.display = "none";
-  document.getElementById("adminDashboard").style.display = "block";
+  teachersSection.hidden = true;
+  dashboard.hidden = false;
 };
 
+document.getElementById("logoutBtn").onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  dashboard.hidden = true;
+  teachersSection.hidden = true;
+  loginBox.hidden = false;
+  message.textContent = "You have logged out successfully.";
+};
 </script>
+
 </body>
 </html>
