@@ -7,20 +7,17 @@
 
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: #f2f4f7;
   text-align: center;
 }
-
 header {
   background: #075b42;
   color: white;
   padding: 25px 15px;
 }
-
 main {
   background: white;
   max-width: 750px;
@@ -29,43 +26,31 @@ main {
   border-radius: 12px;
   box-shadow: 0 2px 10px #ccc;
 }
-
 input, button, select {
   width: 100%;
   padding: 13px;
   margin: 9px 0;
   border-radius: 6px;
 }
-
 input, select { border: 1px solid #ccc; }
-
 button {
   background: #075b42;
   color: white;
   border: none;
   cursor: pointer;
 }
-
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 button.secondary { background: #555; }
 button.danger { background: #a52828; }
 button.success { background: #287a42; }
-
 a { color: #075b42; cursor: pointer; }
-
 [hidden] { display: none !important; }
-
-#message {
-  overflow-wrap: anywhere;
-  font-weight: bold;
-}
-
+#message { overflow-wrap: anywhere; font-weight: bold; }
 .section {
   margin-top: 20px;
   padding-top: 10px;
   border-top: 1px solid #ddd;
 }
-
 .total-box {
   background: #e8f5ee;
   padding: 14px;
@@ -74,16 +59,13 @@ a { color: #075b42; cursor: pointer; }
   font-size: 20px;
   font-weight: bold;
 }
-
 .info {
   background: #f2f4f7;
   padding: 12px;
   border-radius: 6px;
   margin: 10px 0;
 }
-
 .small { font-size: 13px; color: #555; }
-
 .student-card, .result-card {
   border: 1px solid #ddd;
   border-radius: 8px;
@@ -92,51 +74,35 @@ a { color: #075b42; cursor: pointer; }
   text-align: left;
   overflow-wrap: anywhere;
 }
-
 .student-card strong, .result-card strong { color: #075b42; }
-
 .status-active { color: #287a42; font-weight: bold; }
 .status-inactive { color: #a52828; font-weight: bold; }
-
 label {
   display: block;
   text-align: left;
   margin-top: 8px;
   font-weight: bold;
 }
-
 .result-card p { margin: 7px 0; }
-
-.result-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
+.result-table-wrap { width: 100%; overflow-x: auto; }
 .result-table {
   width: 100%;
   border-collapse: collapse;
   min-width: 600px;
   margin-top: 12px;
 }
-
 .result-table th, .result-table td {
   border: 1px solid #ddd;
   padding: 9px;
   text-align: center;
 }
-
-.result-table th {
-  background: #075b42;
-  color: white;
-}
-
+.result-table th { background: #075b42; color: white; }
 .approved { color: #287a42; font-weight: bold; }
 .pending { color: #a56b00; font-weight: bold; }
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>MABWAS</h1>
 <h2>EXAMINATION PORTAL</h2>
@@ -145,11 +111,9 @@ label {
 </header>
 
 <main>
-
 <h2>Welcome</h2>
 <p>Secure School Examination Management System</p>
 
-<!-- LOGIN -->
 <div id="loginBox">
 <h3>Login</h3>
 <input type="text" id="email" placeholder="Administrator Email or Teacher Username">
@@ -158,7 +122,6 @@ label {
 <p><a id="forgotBtn">Forgot Administrator Password?</a></p>
 </div>
 
-<!-- PASSWORD RESET -->
 <div id="resetBox" hidden>
 <h3>Create New Password</h3>
 <input type="password" id="newPassword" placeholder="Enter New Password">
@@ -173,9 +136,8 @@ label {
 <h2>Administrator Dashboard</h2>
 <p>Welcome to MABWAS Examination Management System</p>
 <hr>
-
 <button id="manageTeachersBtn">Manage Teachers</button>
-<button>Manage Students</button>
+<button id="adminManageStudentsBtn">Manage Students</button>
 <button>Manage Classes</button>
 <button>Manage Subjects</button>
 <button>Enter Results</button>
@@ -192,7 +154,6 @@ label {
 <p>Your assigned class:</p>
 <h3 id="teacherClassName"></h3>
 <p>You are logged in as a Teacher.</p>
-
 <button id="manageStudentsBtn">Manage Students</button>
 <button id="openResultsBtn">Enter Results</button>
 <button id="teacherViewResultsBtn">View Saved Results</button>
@@ -203,10 +164,18 @@ label {
 <div id="studentsSection" hidden>
 <h2>Manage Students</h2>
 
-<div class="info">
+<div class="info" id="teacherStudentClassInfo">
 <strong>Assigned Class:</strong>
 <p id="studentsClassName"></p>
 <p class="small">You can manage students in your assigned class only.</p>
+</div>
+
+<div class="section" id="adminStudentClassBox" hidden>
+<label for="adminStudentClass">Select Class</label>
+<select id="adminStudentClass">
+<option value="">Loading classes...</option>
+</select>
+<p class="small">Administrator can manage students in any class.</p>
 </div>
 
 <div class="section">
@@ -227,46 +196,36 @@ label {
 </div>
 
 <div class="section">
-<h3>Students in Your Class</h3>
+<h3 id="studentsListTitle">Students in Your Class</h3>
 <button id="refreshStudentsBtn" class="secondary">Refresh Student List</button>
-<div id="studentsList"><p>Loading students...</p></div>
+<div id="studentsList"><p>Select a class to load students.</p></div>
 </div>
 
 <button id="backFromStudentsBtn">Back to Dashboard</button>
 </div>
 
-<!-- TEACHER RESULTS ENTRY -->
+<!-- RESULTS ENTRY -->
 <div id="resultsSection" hidden>
 <h2>Enter Students' Results</h2>
-
 <div class="info">
 <p><strong>Assigned Class:</strong></p>
 <p id="resultsClassName"></p>
 </div>
 
 <label for="resultSession">Academic Session</label>
-<select id="resultSession">
-<option value="">Loading sessions...</option>
-</select>
+<select id="resultSession"><option value="">Loading sessions...</option></select>
 
 <label for="resultStudent">Select Student</label>
-<select id="resultStudent">
-<option value="">Loading students...</option>
-</select>
+<select id="resultStudent"><option value="">Loading students...</option></select>
 
 <label for="resultSubject">Select Subject</label>
-<select id="resultSubject">
-<option value="">Loading subjects...</option>
-</select>
+<select id="resultSubject"><option value="">Loading subjects...</option></select>
 
 <label for="resultTerm">Select Term</label>
-<select id="resultTerm">
-<option value="">Loading terms...</option>
-</select>
+<select id="resultTerm"><option value="">Loading terms...</option></select>
 
 <div class="section">
 <h3>Enter Marks</h3>
-
 <label for="ca1">CA 1 (Maximum 20)</label>
 <input type="number" id="ca1" min="0" max="20" placeholder="CA 1">
 
@@ -276,55 +235,35 @@ label {
 <label for="exam">Examination (Maximum 60)</label>
 <input type="number" id="exam" min="0" max="60" placeholder="Examination">
 
-<div class="total-box">
-Total: <span id="totalMarks">0</span> / 100
-</div>
-
+<div class="total-box">Total: <span id="totalMarks">0</span> / 100</div>
 <p id="gradePreview">Grade: -</p>
-
 <button id="saveResultBtn">Save Result</button>
 <button id="backFromResultsBtn" class="secondary">Back to Dashboard</button>
 </div>
-
-<p class="small">
-Please check all marks carefully before saving.
-Approved results cannot be edited by teachers.
-</p>
+<p class="small">Please check all marks carefully before saving. Approved results cannot be edited by teachers.</p>
 </div>
 
 <!-- VIEW SAVED RESULTS -->
 <div id="savedResultsSection" hidden>
 <h2>View Saved Results</h2>
-
 <div class="info">
 <p id="savedResultsRole"></p>
 <p id="savedResultsClass"></p>
 </div>
 
 <label for="filterClass">Class</label>
-<select id="filterClass">
-<option value="">All Classes</option>
-</select>
+<select id="filterClass"><option value="">All Classes</option></select>
 
 <label for="filterTerm">Term</label>
-<select id="filterTerm">
-<option value="">All Terms</option>
-</select>
+<select id="filterTerm"><option value="">All Terms</option></select>
 
 <label for="filterSession">Academic Session</label>
-<select id="filterSession">
-<option value="">All Sessions</option>
-</select>
+<select id="filterSession"><option value="">All Sessions</option></select>
 
 <button id="applyResultFiltersBtn">Apply Filters</button>
 <button id="refreshSavedResultsBtn" class="secondary">Refresh Results</button>
-
 <p id="resultCount"></p>
-
-<div id="savedResultsList">
-<p>Loading saved results...</p>
-</div>
-
+<div id="savedResultsList"><p>Loading saved results...</p></div>
 <button id="backFromSavedResultsBtn">Back to Dashboard</button>
 </div>
 
@@ -332,23 +271,16 @@ Approved results cannot be edited by teachers.
 <div id="teachersSection" hidden>
 <h2>Manage Teachers</h2>
 <p>Register a New Teacher</p>
-
 <input type="text" id="teacherFullName" placeholder="Teacher Full Name">
 <input type="text" id="teacherUsername" placeholder="Username">
 <input type="password" id="teacherPassword" placeholder="Temporary Password (at least 8 characters)">
-
-<select id="teacherClass">
-<option value="">Loading classes...</option>
-</select>
-
+<select id="teacherClass"><option value="">Loading classes...</option></select>
 <button id="createTeacherBtn">Create Teacher Account</button>
 <button id="backToDashboard" class="secondary">Back to Dashboard</button>
 </div>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 const SUPABASE_URL = "https://pktvueetcapockyvycpo.supabase.co";
 const SUPABASE_KEY = "sb_publishable_i4AQIw5L6sPhMMRkotytUQ_ABu6yuBx";
@@ -371,7 +303,9 @@ const message = document.getElementById("message");
 let currentProfile = null;
 let currentSession = null;
 let savedResultsCache = [];
+let selectedStudentClassId = null;
 
+/* GENERAL FUNCTIONS */
 function hideAllSections() {
   loginBox.hidden = true;
   resetBox.hidden = true;
@@ -399,12 +333,10 @@ async function showDashboard() {
     return;
   }
 
-  const userId = userData.user.id;
-
   const { data: profile, error } = await supabaseClient
     .from("user_profiles")
     .select("full_name, role, class_id")
-    .eq("id", userId)
+    .eq("id", userData.user.id)
     .single();
 
   if (error || !profile) {
@@ -423,7 +355,6 @@ async function showDashboard() {
     message.textContent = "Administrator login successful.";
   } else if (profile.role === "teacher") {
     teacherDashboard.hidden = false;
-
     document.getElementById("teacherWelcome").textContent =
       profile.full_name || "Teacher";
 
@@ -458,8 +389,7 @@ async function loadClasses() {
     .order("name");
 
   if (error) {
-    classSelect.innerHTML =
-      '<option value="">Unable to load classes</option>';
+    classSelect.innerHTML = '<option value="">Unable to load classes</option>';
     message.textContent = "Could not load classes: " + error.message;
     return;
   }
@@ -473,13 +403,11 @@ async function loadClasses() {
     classSelect.appendChild(option);
   });
 }
-
 loadClasses();
 
 /* PASSWORD RECOVERY */
 async function checkRecovery() {
   const { data } = await supabaseClient.auth.getSession();
-
   if (data.session && window.location.hash.includes("type=recovery")) {
     showReset();
   }
@@ -488,7 +416,6 @@ async function checkRecovery() {
 supabaseClient.auth.onAuthStateChange((event) => {
   if (event === "PASSWORD_RECOVERY") showReset();
 });
-
 checkRecovery();
 
 /* LOGIN */
@@ -531,8 +458,7 @@ document.getElementById("forgotBtn").onclick = async () => {
   const { error } = await supabaseClient.auth.resetPasswordForEmail(
     email,
     {
-      redirectTo:
-        "https://mabwas-examination-portal.aneesatabu.workers.dev/"
+      redirectTo: "https://mabwas-examination-portal.aneesatabu.workers.dev/"
     }
   );
 
@@ -556,9 +482,7 @@ document.getElementById("savePassword").onclick = async () => {
     return;
   }
 
-  const { error } = await supabaseClient.auth.updateUser({
-    password: password
-  });
+  const { error } = await supabaseClient.auth.updateUser({ password });
 
   if (error) {
     message.textContent = error.message;
@@ -586,14 +510,10 @@ async function getFunctionErrorDetails(error) {
 
       if (typeof response.json === "function") {
         const result = await response.json();
-
         if (result.failed_stage || result.error) {
-          return (
-            (result.failed_stage ? result.failed_stage + ": " : "") +
-            (result.error || JSON.stringify(result))
-          );
+          return (result.failed_stage ? result.failed_stage + ": " : "") +
+            (result.error || JSON.stringify(result));
         }
-
         return JSON.stringify(result);
       }
 
@@ -604,23 +524,15 @@ async function getFunctionErrorDetails(error) {
       return "Could not read server response. " + error.message;
     }
   }
-
   return error?.message || "Unknown error";
 }
 
 /* CREATE TEACHER */
 document.getElementById("createTeacherBtn").onclick = async () => {
-  const full_name =
-    document.getElementById("teacherFullName").value.trim();
-
-  const username =
-    document.getElementById("teacherUsername").value.trim().toLowerCase();
-
-  const password =
-    document.getElementById("teacherPassword").value;
-
-  const class_id =
-    document.getElementById("teacherClass").value;
+  const full_name = document.getElementById("teacherFullName").value.trim();
+  const username = document.getElementById("teacherUsername").value.trim().toLowerCase();
+  const password = document.getElementById("teacherPassword").value;
+  const class_id = document.getElementById("teacherClass").value;
 
   if (!full_name || !username || !password || !class_id) {
     message.textContent = "Please complete all teacher details.";
@@ -640,20 +552,17 @@ document.getElementById("createTeacherBtn").onclick = async () => {
   try {
     const { data, error } = await supabaseClient.functions.invoke(
       "create-teacher-",
-      {
-        body: { full_name, username, password, class_id }
-      }
+      { body: { full_name, username, password, class_id } }
     );
 
     if (error) {
-      const details = await getFunctionErrorDetails(error);
-      message.textContent = "Teacher creation error: " + details;
+      message.textContent = "Teacher creation error: " +
+        await getFunctionErrorDetails(error);
       return;
     }
 
     if (!data || !data.success) {
-      message.textContent =
-        data?.error || "Teacher account creation failed.";
+      message.textContent = data?.error || "Teacher account creation failed.";
       return;
     }
 
@@ -666,8 +575,7 @@ document.getElementById("createTeacherBtn").onclick = async () => {
     document.getElementById("teacherClass").value = "";
 
   } catch (error) {
-    message.textContent =
-      "Unexpected error: " + (error.message || error);
+    message.textContent = "Unexpected error: " + (error.message || error);
   } finally {
     button.disabled = false;
     button.textContent = "Create Teacher Account";
@@ -679,10 +587,80 @@ document.getElementById("backToDashboard").onclick = () => {
   dashboard.hidden = false;
 };
 
-/* =====================================
-   TEACHER STUDENT MANAGEMENT
-===================================== */
+/* =========================================
+   MANAGE STUDENTS - ADMIN AND TEACHER
+========================================= */
 
+/* Return the class currently being managed */
+function getStudentManagementClassId() {
+  if (!currentProfile) return null;
+
+  if (currentProfile.role === "teacher") {
+    return currentProfile.class_id || null;
+  }
+
+  if (currentProfile.role === "admin") {
+    return selectedStudentClassId || null;
+  }
+
+  return null;
+}
+
+/* Load classes into Admin class selector */
+async function loadAdminStudentClasses() {
+  const select = document.getElementById("adminStudentClass");
+  select.innerHTML = '<option value="">Loading classes...</option>';
+
+  const { data, error } = await supabaseClient
+    .from("classes")
+    .select("id, name")
+    .order("name");
+
+  if (error) {
+    select.innerHTML = '<option value="">Could not load classes</option>';
+    message.textContent = "Could not load classes: " + error.message;
+    return;
+  }
+
+  select.innerHTML = '<option value="">Select Class</option>';
+
+  (data || []).forEach((schoolClass) => {
+    const option = document.createElement("option");
+    option.value = schoolClass.id;
+    option.textContent = schoolClass.name;
+    select.appendChild(option);
+  });
+
+  if (data && data.length === 0) {
+    message.textContent = "No classes were found.";
+  }
+}
+
+/* Open Manage Students as Admin */
+document.getElementById("adminManageStudentsBtn").onclick = async () => {
+  if (!currentProfile || currentProfile.role !== "admin") {
+    message.textContent = "Administrator access required.";
+    return;
+  }
+
+  dashboard.hidden = true;
+  studentsSection.hidden = false;
+
+  document.getElementById("teacherStudentClassInfo").hidden = true;
+  document.getElementById("adminStudentClassBox").hidden = false;
+  document.getElementById("studentsListTitle").textContent =
+    "Students in Selected Class";
+
+  selectedStudentClassId = null;
+  resetStudentForm();
+
+  document.getElementById("studentsList").innerHTML =
+    "<p>Please select a class to view its students.</p>";
+
+  await loadAdminStudentClasses();
+};
+
+/* Open Manage Students as Teacher */
 document.getElementById("manageStudentsBtn").onclick = async () => {
   if (!currentProfile ||
       currentProfile.role !== "teacher" ||
@@ -694,21 +672,60 @@ document.getElementById("manageStudentsBtn").onclick = async () => {
   teacherDashboard.hidden = true;
   studentsSection.hidden = false;
 
+  document.getElementById("teacherStudentClassInfo").hidden = false;
+  document.getElementById("adminStudentClassBox").hidden = true;
   document.getElementById("studentsClassName").textContent =
     document.getElementById("teacherClassName").textContent;
 
+  document.getElementById("studentsListTitle").textContent =
+    "Students in Your Class";
+
+  selectedStudentClassId = currentProfile.class_id;
   resetStudentForm();
   await loadStudentsList();
 };
 
+/* When Admin selects a class */
+document.getElementById("adminStudentClass").onchange = async () => {
+  if (!currentProfile || currentProfile.role !== "admin") return;
+
+  selectedStudentClassId =
+    document.getElementById("adminStudentClass").value || null;
+
+  resetStudentForm();
+
+  if (!selectedStudentClassId) {
+    document.getElementById("studentsList").innerHTML =
+      "<p>Please select a class to view its students.</p>";
+    return;
+  }
+
+  const selectedName =
+    document.getElementById("adminStudentClass")
+      .selectedOptions[0]?.textContent || "";
+
+  document.getElementById("studentsListTitle").textContent =
+    "Students in " + selectedName;
+
+  await loadStudentsList();
+};
+
+/* LOAD STUDENTS */
 async function loadStudentsList() {
   const list = document.getElementById("studentsList");
+  const classId = getStudentManagementClassId();
+
+  if (!classId) {
+    list.innerHTML = "<p>Please select a class first.</p>";
+    return;
+  }
+
   list.innerHTML = "<p>Loading students...</p>";
 
   const { data, error } = await supabaseClient
     .from("students")
     .select("id, full_name, registration_number, house, is_active")
-    .eq("class_id", currentProfile.class_id)
+    .eq("class_id", classId)
     .order("full_name");
 
   if (error) {
@@ -738,12 +755,8 @@ async function loadStudentsList() {
     house.textContent = "House: " + (student.house || "Not provided");
 
     const status = document.createElement("p");
-    status.className = student.is_active
-      ? "status-active"
-      : "status-inactive";
-    status.textContent = student.is_active
-      ? "Active Student"
-      : "Inactive Student";
+    status.className = student.is_active ? "status-active" : "status-inactive";
+    status.textContent = student.is_active ? "Active Student" : "Inactive Student";
 
     const editButton = document.createElement("button");
     editButton.textContent = "Edit Student";
@@ -766,24 +779,24 @@ async function loadStudentsList() {
   });
 }
 
+/* RESET STUDENT FORM */
 function resetStudentForm() {
   document.getElementById("editStudentId").value = "";
   document.getElementById("studentFullName").value = "";
   document.getElementById("studentRegNo").value = "";
   document.getElementById("studentHouse").value = "";
-  document.getElementById("studentFormTitle").textContent =
-    "Register New Student";
+  document.getElementById("studentFormTitle").textContent = "Register New Student";
   document.getElementById("saveStudentBtn").textContent = "Save Student";
   document.getElementById("cancelStudentEditBtn").hidden = true;
 }
 
+/* EDIT STUDENT */
 function editStudent(student) {
   document.getElementById("editStudentId").value = student.id;
   document.getElementById("studentFullName").value = student.full_name;
   document.getElementById("studentRegNo").value =
     student.registration_number || "";
-  document.getElementById("studentHouse").value =
-    student.house || "";
+  document.getElementById("studentHouse").value = student.house || "";
 
   document.getElementById("studentFormTitle").textContent =
     "Edit Student Details";
@@ -798,11 +811,20 @@ function editStudent(student) {
 
 document.getElementById("cancelStudentEditBtn").onclick = resetStudentForm;
 
+/* SAVE OR UPDATE STUDENT */
 document.getElementById("saveStudentBtn").onclick = async () => {
   if (!currentProfile ||
-      currentProfile.role !== "teacher" ||
-      !currentProfile.class_id) {
-    message.textContent = "Only an assigned teacher can manage students.";
+      (currentProfile.role !== "teacher" && currentProfile.role !== "admin")) {
+    message.textContent = "You do not have permission to manage students.";
+    return;
+  }
+
+  const classId = getStudentManagementClassId();
+
+  if (!classId) {
+    message.textContent = currentProfile.role === "admin"
+      ? "Please select a class before saving a student."
+      : "Teacher class assignment not found.";
     return;
   }
 
@@ -810,8 +832,7 @@ document.getElementById("saveStudentBtn").onclick = async () => {
   const fullName = document.getElementById("studentFullName").value.trim();
   const registrationNumber =
     document.getElementById("studentRegNo").value.trim();
-  const house =
-    document.getElementById("studentHouse").value.trim();
+  const house = document.getElementById("studentHouse").value.trim();
 
   if (!fullName) {
     message.textContent = "Please enter the student's full name.";
@@ -834,7 +855,7 @@ document.getElementById("saveStudentBtn").onclick = async () => {
           house: house || null
         })
         .eq("id", studentId)
-        .eq("class_id", currentProfile.class_id)
+        .eq("class_id", classId)
         .select()
         .single();
     } else {
@@ -844,7 +865,7 @@ document.getElementById("saveStudentBtn").onclick = async () => {
           full_name: fullName,
           registration_number: registrationNumber || null,
           house: house || null,
-          class_id: currentProfile.class_id,
+          class_id: classId,
           is_active: true
         })
         .select()
@@ -865,11 +886,19 @@ document.getElementById("saveStudentBtn").onclick = async () => {
     message.textContent = "Student error: " + error.message;
   } finally {
     button.disabled = false;
-    button.textContent = studentId ? "Update Student" : "Save Student";
+    button.textContent = "Save Student";
   }
 };
 
+/* DEACTIVATE OR REACTIVATE STUDENT */
 async function changeStudentStatus(student) {
+  const classId = getStudentManagementClassId();
+
+  if (!classId) {
+    message.textContent = "Please select a class first.";
+    return;
+  }
+
   const newStatus = !student.is_active;
   const action = newStatus ? "reactivate" : "deactivate";
 
@@ -883,7 +912,7 @@ async function changeStudentStatus(student) {
     .from("students")
     .update({ is_active: newStatus })
     .eq("id", student.id)
-    .eq("class_id", currentProfile.class_id)
+    .eq("class_id", classId)
     .select()
     .single();
 
@@ -962,25 +991,21 @@ async function loadResultEntryData() {
     termsResponse,
     sessionsResponse
   ] = await Promise.all([
-    supabaseClient
-      .from("students")
+    supabaseClient.from("students")
       .select("id, full_name, registration_number")
       .eq("class_id", classId)
       .eq("is_active", true)
       .order("full_name"),
 
-    supabaseClient
-      .from("subjects")
+    supabaseClient.from("subjects")
       .select("id, name")
       .order("name"),
 
-    supabaseClient
-      .from("terms")
+    supabaseClient.from("terms")
       .select("id, term_number, term_name")
       .order("term_number"),
 
-    supabaseClient
-      .from("academic_sessions")
+    supabaseClient.from("academic_sessions")
       .select("id, session_name, is_current")
       .order("session_name", { ascending: false })
   ]);
@@ -989,17 +1014,14 @@ async function loadResultEntryData() {
     message.textContent = "Students error: " + studentsResponse.error.message;
     return;
   }
-
   if (subjectsResponse.error) {
     message.textContent = "Subjects error: " + subjectsResponse.error.message;
     return;
   }
-
   if (termsResponse.error) {
     message.textContent = "Terms error: " + termsResponse.error.message;
     return;
   }
-
   if (sessionsResponse.error) {
     message.textContent = "Sessions error: " + sessionsResponse.error.message;
     return;
@@ -1012,14 +1034,12 @@ async function loadResultEntryData() {
     message.textContent = "No terms found in the database.";
     return;
   }
-
   if (sessions.length === 0) {
     message.textContent = "No academic sessions found in the database.";
     return;
   }
 
   studentSelect.innerHTML = '<option value="">Select Student</option>';
-
   (studentsResponse.data || []).forEach((student) => {
     const option = document.createElement("option");
     option.value = student.id;
@@ -1030,7 +1050,6 @@ async function loadResultEntryData() {
   });
 
   subjectSelect.innerHTML = '<option value="">Select Subject</option>';
-
   (subjectsResponse.data || []).forEach((subject) => {
     const option = document.createElement("option");
     option.value = subject.id;
@@ -1039,7 +1058,6 @@ async function loadResultEntryData() {
   });
 
   termSelect.innerHTML = '<option value="">Select Term</option>';
-
   terms.forEach((term) => {
     const option = document.createElement("option");
     option.value = term.term_name;
@@ -1048,7 +1066,6 @@ async function loadResultEntryData() {
   });
 
   sessionSelect.innerHTML = '<option value="">Select Academic Session</option>';
-
   sessions.forEach((session) => {
     const option = document.createElement("option");
     option.value = session.session_name;
@@ -1057,10 +1074,7 @@ async function loadResultEntryData() {
   });
 
   const current = sessions.find(s => s.is_current);
-  if (current) {
-    sessionSelect.value = current.session_name;
-  }
-
+  if (current) sessionSelect.value = current.session_name;
   currentSession = current || null;
 
   message.textContent = studentsResponse.data.length === 0
@@ -1133,12 +1147,10 @@ document.getElementById("saveResultBtn").onclick = async () => {
     message.textContent = "CA 1 must be a whole number between 0 and 20.";
     return;
   }
-
   if (!Number.isInteger(ca2) || ca2 < 0 || ca2 > 20) {
     message.textContent = "CA 2 must be a whole number between 0 and 20.";
     return;
   }
-
   if (!Number.isInteger(exam) || exam < 0 || exam > 60) {
     message.textContent = "Examination must be a whole number between 0 and 60.";
     return;
@@ -1172,11 +1184,11 @@ document.getElementById("saveResultBtn").onclick = async () => {
     const resultData = {
       student_id: studentId,
       subject_id: subjectId,
-      term: term,
+      term,
       session: sessionName,
-      ca1: ca1,
-      ca2: ca2,
-      exam: exam,
+      ca1,
+      ca2,
+      exam,
       class_id: currentProfile.class_id
     };
 
@@ -1202,7 +1214,6 @@ document.getElementById("saveResultBtn").onclick = async () => {
     if (!saveResponse.data) throw new Error("Result was not saved.");
 
     const total = ca1 + ca2 + exam;
-
     message.textContent =
       "Result saved successfully! Total: " + total +
       "/100. Grade: " + getGrade(total);
@@ -1238,10 +1249,8 @@ document.getElementById("adminViewResultsBtn").onclick = async () => {
 
   document.getElementById("savedResultsRole").textContent =
     "Administrator / Examination Officer";
-
   document.getElementById("savedResultsClass").textContent =
     "You can view results from all classes.";
-
   document.getElementById("filterClass").disabled = false;
 
   await loadSavedResults();
@@ -1259,17 +1268,14 @@ document.getElementById("teacherViewResultsBtn").onclick = async () => {
   savedResultsSection.hidden = false;
 
   document.getElementById("savedResultsRole").textContent = "Teacher";
-
   document.getElementById("savedResultsClass").textContent =
     "Your assigned class: " +
     document.getElementById("teacherClassName").textContent;
-
   document.getElementById("filterClass").disabled = true;
 
   await loadSavedResults();
 };
 
-/* LOAD SAVED RESULTS AND RELATED NAMES */
 async function loadSavedResults() {
   const list = document.getElementById("savedResultsList");
   const classFilter = document.getElementById("filterClass");
@@ -1335,34 +1341,21 @@ async function loadSavedResults() {
     ]);
 
   if (studentsResponse.error) {
-    list.textContent = "Could not load student names: " +
-      studentsResponse.error.message;
+    list.textContent = "Could not load student names: " + studentsResponse.error.message;
     return;
   }
-
   if (subjectsResponse.error) {
-    list.textContent = "Could not load subject names: " +
-      subjectsResponse.error.message;
+    list.textContent = "Could not load subject names: " + subjectsResponse.error.message;
     return;
   }
-
   if (classesResponse.error) {
-    list.textContent = "Could not load class names: " +
-      classesResponse.error.message;
+    list.textContent = "Could not load class names: " + classesResponse.error.message;
     return;
   }
 
-  const studentMap = new Map(
-    (studentsResponse.data || []).map(s => [s.id, s])
-  );
-
-  const subjectMap = new Map(
-    (subjectsResponse.data || []).map(s => [s.id, s])
-  );
-
-  const classMap = new Map(
-    (classesResponse.data || []).map(c => [c.id, c])
-  );
+  const studentMap = new Map((studentsResponse.data || []).map(s => [s.id, s]));
+  const subjectMap = new Map((subjectsResponse.data || []).map(s => [s.id, s]));
+  const classMap = new Map((classesResponse.data || []).map(c => [c.id, c]));
 
   savedResultsCache = savedResultsCache.map(result => ({
     ...result,
@@ -1378,7 +1371,6 @@ async function loadSavedResults() {
   message.textContent = "Saved results loaded successfully.";
 }
 
-/* POPULATE FILTER OPTIONS */
 function populateResultFilters() {
   const classFilter = document.getElementById("filterClass");
   const termFilter = document.getElementById("filterTerm");
@@ -1399,7 +1391,6 @@ function populateResultFilters() {
   const sessions = [...new Set(savedResultsCache.map(r => r.session).filter(Boolean))];
 
   classFilter.innerHTML = '<option value="">All Classes</option>';
-
   classes.sort((a, b) => a.name.localeCompare(b.name)).forEach(c => {
     const option = document.createElement("option");
     option.value = c.id;
@@ -1433,7 +1424,6 @@ function populateResultFilters() {
   if (sessions.includes(previousSession)) sessionFilter.value = previousSession;
 }
 
-/* DISPLAY RESULTS */
 function displaySavedResults() {
   const list = document.getElementById("savedResultsList");
   const classValue = document.getElementById("filterClass").value;
@@ -1472,13 +1462,12 @@ function displaySavedResults() {
     house.textContent = "House: " + (result.studentHouse || "Not provided");
 
     const details = document.createElement("p");
-    details.textContent =
-      "Class: " + result.className +
+    details.textContent = "Class: " + result.className +
       " | Subject: " + result.subjectName;
 
     const termSession = document.createElement("p");
-    termSession.textContent =
-      "Term: " + result.term + " | Session: " + result.session;
+    termSession.textContent = "Term: " + result.term +
+      " | Session: " + result.session;
 
     const tableWrap = document.createElement("div");
     tableWrap.className = "result-table-wrap";
@@ -1487,7 +1476,6 @@ function displaySavedResults() {
     table.className = "result-table";
 
     const headerRow = document.createElement("tr");
-
     ["CA1 /20", "CA2 /20", "Exam /60", "Total /100"].forEach(label => {
       const th = document.createElement("th");
       th.textContent = label;
@@ -1498,7 +1486,6 @@ function displaySavedResults() {
     thead.appendChild(headerRow);
 
     const row = document.createElement("tr");
-
     [result.ca1, result.ca2, result.exam, result.total].forEach(value => {
       const td = document.createElement("td");
       td.textContent = value ?? 0;
@@ -1507,7 +1494,6 @@ function displaySavedResults() {
 
     const tbody = document.createElement("tbody");
     tbody.appendChild(row);
-
     table.appendChild(thead);
     table.appendChild(tbody);
     tableWrap.appendChild(table);
@@ -1517,9 +1503,7 @@ function displaySavedResults() {
 
     const status = document.createElement("p");
     status.className = result.is_approved ? "approved" : "pending";
-    status.textContent = result.is_approved
-      ? "Approved"
-      : "Pending Approval";
+    status.textContent = result.is_approved ? "Approved" : "Pending Approval";
 
     card.appendChild(heading);
     card.appendChild(registration);
@@ -1529,7 +1513,6 @@ function displaySavedResults() {
     card.appendChild(tableWrap);
     card.appendChild(grade);
     card.appendChild(status);
-
     list.appendChild(card);
   });
 }
@@ -1567,6 +1550,7 @@ async function logoutUser() {
   currentProfile = null;
   currentSession = null;
   savedResultsCache = [];
+  selectedStudentClassId = null;
 
   hideAllSections();
   loginBox.hidden = false;
