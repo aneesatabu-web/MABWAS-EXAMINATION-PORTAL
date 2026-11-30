@@ -219,6 +219,9 @@ label {
 <label for="studentRegNo">Registration Number (Optional)</label>
 <input type="text" id="studentRegNo" placeholder="Enter Registration Number">
 
+<label for="studentHouse">House</label>
+<input type="text" id="studentHouse" placeholder="Enter Student House">
+
 <button id="saveStudentBtn">Save Student</button>
 <button id="cancelStudentEditBtn" class="secondary" hidden>Cancel Edit</button>
 </div>
@@ -239,18 +242,27 @@ label {
 <div class="info">
 <p><strong>Assigned Class:</strong></p>
 <p id="resultsClassName"></p>
-<p><strong>Academic Session:</strong></p>
-<p id="currentSessionName">Loading...</p>
 </div>
 
+<label for="resultSession">Academic Session</label>
+<select id="resultSession">
+<option value="">Loading sessions...</option>
+</select>
+
 <label for="resultStudent">Select Student</label>
-<select id="resultStudent"><option value="">Loading students...</option></select>
+<select id="resultStudent">
+<option value="">Loading students...</option>
+</select>
 
 <label for="resultSubject">Select Subject</label>
-<select id="resultSubject"><option value="">Loading subjects...</option></select>
+<select id="resultSubject">
+<option value="">Loading subjects...</option>
+</select>
 
 <label for="resultTerm">Select Term</label>
-<select id="resultTerm"><option value="">Loading terms...</option></select>
+<select id="resultTerm">
+<option value="">Loading terms...</option>
+</select>
 
 <div class="section">
 <h3>Enter Marks</h3>
@@ -695,7 +707,7 @@ async function loadStudentsList() {
 
   const { data, error } = await supabaseClient
     .from("students")
-    .select("id, full_name, registration_number, is_active")
+    .select("id, full_name, registration_number, house, is_active")
     .eq("class_id", currentProfile.class_id)
     .order("full_name");
 
@@ -722,6 +734,9 @@ async function loadStudentsList() {
     reg.textContent = "Registration Number: " +
       (student.registration_number || "Not provided");
 
+    const house = document.createElement("p");
+    house.textContent = "House: " + (student.house || "Not provided");
+
     const status = document.createElement("p");
     status.className = student.is_active
       ? "status-active"
@@ -743,6 +758,7 @@ async function loadStudentsList() {
 
     card.appendChild(name);
     card.appendChild(reg);
+    card.appendChild(house);
     card.appendChild(status);
     card.appendChild(editButton);
     card.appendChild(statusButton);
@@ -754,6 +770,7 @@ function resetStudentForm() {
   document.getElementById("editStudentId").value = "";
   document.getElementById("studentFullName").value = "";
   document.getElementById("studentRegNo").value = "";
+  document.getElementById("studentHouse").value = "";
   document.getElementById("studentFormTitle").textContent =
     "Register New Student";
   document.getElementById("saveStudentBtn").textContent = "Save Student";
@@ -765,6 +782,8 @@ function editStudent(student) {
   document.getElementById("studentFullName").value = student.full_name;
   document.getElementById("studentRegNo").value =
     student.registration_number || "";
+  document.getElementById("studentHouse").value =
+    student.house || "";
 
   document.getElementById("studentFormTitle").textContent =
     "Edit Student Details";
@@ -791,6 +810,8 @@ document.getElementById("saveStudentBtn").onclick = async () => {
   const fullName = document.getElementById("studentFullName").value.trim();
   const registrationNumber =
     document.getElementById("studentRegNo").value.trim();
+  const house =
+    document.getElementById("studentHouse").value.trim();
 
   if (!fullName) {
     message.textContent = "Please enter the student's full name.";
@@ -809,7 +830,8 @@ document.getElementById("saveStudentBtn").onclick = async () => {
         .from("students")
         .update({
           full_name: fullName,
-          registration_number: registrationNumber || null
+          registration_number: registrationNumber || null,
+          house: house || null
         })
         .eq("id", studentId)
         .eq("class_id", currentProfile.class_id)
@@ -821,6 +843,7 @@ document.getElementById("saveStudentBtn").onclick = async () => {
         .insert({
           full_name: fullName,
           registration_number: registrationNumber || null,
+          house: house || null,
           class_id: currentProfile.class_id,
           is_active: true
         })
@@ -888,7 +911,6 @@ document.getElementById("refreshStudentsBtn").onclick = async () => {
 
 document.getElementById("backFromStudentsBtn").onclick = () => {
   studentsSection.hidden = true;
-  teacherDashboard.hidden = true;
 
   if (currentProfile?.role === "admin") {
     dashboard.hidden = false;
@@ -925,10 +947,12 @@ async function loadResultEntryData() {
   const studentSelect = document.getElementById("resultStudent");
   const subjectSelect = document.getElementById("resultSubject");
   const termSelect = document.getElementById("resultTerm");
+  const sessionSelect = document.getElementById("resultSession");
 
   studentSelect.innerHTML = '<option value="">Loading students...</option>';
   subjectSelect.innerHTML = '<option value="">Loading subjects...</option>';
   termSelect.innerHTML = '<option value="">Loading terms...</option>';
+  sessionSelect.innerHTML = '<option value="">Loading sessions...</option>';
 
   const classId = currentProfile.class_id;
 
@@ -936,7 +960,7 @@ async function loadResultEntryData() {
     studentsResponse,
     subjectsResponse,
     termsResponse,
-    sessionResponse
+    sessionsResponse
   ] = await Promise.all([
     supabaseClient
       .from("students")
@@ -957,41 +981,42 @@ async function loadResultEntryData() {
 
     supabaseClient
       .from("academic_sessions")
-      .select("id, session_name")
-      .eq("is_current", true)
-      .maybeSingle()
+      .select("id, session_name, is_current")
+      .order("session_name", { ascending: false })
   ]);
 
   if (studentsResponse.error) {
-    studentSelect.innerHTML = '<option value="">Could not load students</option>';
     message.textContent = "Students error: " + studentsResponse.error.message;
     return;
   }
 
   if (subjectsResponse.error) {
-    subjectSelect.innerHTML = '<option value="">Could not load subjects</option>';
     message.textContent = "Subjects error: " + subjectsResponse.error.message;
     return;
   }
 
   if (termsResponse.error) {
-    termSelect.innerHTML = '<option value="">Could not load terms</option>';
     message.textContent = "Terms error: " + termsResponse.error.message;
     return;
   }
 
-  if (sessionResponse.error || !sessionResponse.data) {
-    document.getElementById("currentSessionName").textContent =
-      "No current session found";
-    message.textContent =
-      "Please ask the Administrator to set the current academic session.";
+  if (sessionsResponse.error) {
+    message.textContent = "Sessions error: " + sessionsResponse.error.message;
     return;
   }
 
-  currentSession = sessionResponse.data;
+  const terms = termsResponse.data || [];
+  const sessions = sessionsResponse.data || [];
 
-  document.getElementById("currentSessionName").textContent =
-    currentSession.session_name;
+  if (terms.length === 0) {
+    message.textContent = "No terms found in the database.";
+    return;
+  }
+
+  if (sessions.length === 0) {
+    message.textContent = "No academic sessions found in the database.";
+    return;
+  }
 
   studentSelect.innerHTML = '<option value="">Select Student</option>';
 
@@ -1015,12 +1040,28 @@ async function loadResultEntryData() {
 
   termSelect.innerHTML = '<option value="">Select Term</option>';
 
-  (termsResponse.data || []).forEach((term) => {
+  terms.forEach((term) => {
     const option = document.createElement("option");
     option.value = term.term_name;
     option.textContent = term.term_name;
     termSelect.appendChild(option);
   });
+
+  sessionSelect.innerHTML = '<option value="">Select Academic Session</option>';
+
+  sessions.forEach((session) => {
+    const option = document.createElement("option");
+    option.value = session.session_name;
+    option.textContent = session.session_name;
+    sessionSelect.appendChild(option);
+  });
+
+  const current = sessions.find(s => s.is_current);
+  if (current) {
+    sessionSelect.value = current.session_name;
+  }
+
+  currentSession = current || null;
 
   message.textContent = studentsResponse.data.length === 0
     ? "No active students yet. Go to Manage Students to register students."
@@ -1069,20 +1110,16 @@ document.getElementById("saveResultBtn").onclick = async () => {
     return;
   }
 
-  if (!currentSession) {
-    message.textContent = "No current academic session is available.";
-    return;
-  }
-
   const studentId = document.getElementById("resultStudent").value;
   const subjectId = document.getElementById("resultSubject").value;
   const term = document.getElementById("resultTerm").value;
+  const sessionName = document.getElementById("resultSession").value;
 
   const ca1Input = document.getElementById("ca1").value;
   const ca2Input = document.getElementById("ca2").value;
   const examInput = document.getElementById("exam").value;
 
-  if (!studentId || !subjectId || !term ||
+  if (!studentId || !subjectId || !term || !sessionName ||
       ca1Input === "" || ca2Input === "" || examInput === "") {
     message.textContent = "Please complete all fields and marks.";
     return;
@@ -1119,7 +1156,7 @@ document.getElementById("saveResultBtn").onclick = async () => {
       .eq("student_id", studentId)
       .eq("subject_id", subjectId)
       .eq("term", term)
-      .eq("session", currentSession.session_name)
+      .eq("session", sessionName)
       .maybeSingle();
 
     if (checkError) {
@@ -1136,7 +1173,7 @@ document.getElementById("saveResultBtn").onclick = async () => {
       student_id: studentId,
       subject_id: subjectId,
       term: term,
-      session: currentSession.session_name,
+      session: sessionName,
       ca1: ca1,
       ca2: ca2,
       exam: exam,
@@ -1232,7 +1269,7 @@ document.getElementById("teacherViewResultsBtn").onclick = async () => {
   await loadSavedResults();
 };
 
-/* LOAD SAVED RESULTS AND THEIR RELATED NAMES */
+/* LOAD SAVED RESULTS AND RELATED NAMES */
 async function loadSavedResults() {
   const list = document.getElementById("savedResultsList");
   const classFilter = document.getElementById("filterClass");
@@ -1280,7 +1317,7 @@ async function loadSavedResults() {
     await Promise.all([
       studentIds.length
         ? supabaseClient.from("students")
-            .select("id, full_name, registration_number")
+            .select("id, full_name, registration_number, house")
             .in("id", studentIds)
         : Promise.resolve({ data: [], error: null }),
 
@@ -1331,6 +1368,7 @@ async function loadSavedResults() {
     ...result,
     studentName: studentMap.get(result.student_id)?.full_name || "Unknown Student",
     registrationNumber: studentMap.get(result.student_id)?.registration_number || "",
+    studentHouse: studentMap.get(result.student_id)?.house || "",
     subjectName: subjectMap.get(result.subject_id)?.name || "Unknown Subject",
     className: classMap.get(result.class_id)?.name || "Unknown Class"
   }));
@@ -1402,7 +1440,7 @@ function displaySavedResults() {
   const termValue = document.getElementById("filterTerm").value;
   const sessionValue = document.getElementById("filterSession").value;
 
-  let filtered = savedResultsCache.filter(result => {
+  const filtered = savedResultsCache.filter(result => {
     const classMatches = !classValue || result.class_id === classValue;
     const termMatches = !termValue || result.term === termValue;
     const sessionMatches = !sessionValue || result.session === sessionValue;
@@ -1429,6 +1467,9 @@ function displaySavedResults() {
     const registration = document.createElement("p");
     registration.textContent = "Registration Number: " +
       (result.registrationNumber || "Not provided");
+
+    const house = document.createElement("p");
+    house.textContent = "House: " + (result.studentHouse || "Not provided");
 
     const details = document.createElement("p");
     details.textContent =
@@ -1482,6 +1523,7 @@ function displaySavedResults() {
 
     card.appendChild(heading);
     card.appendChild(registration);
+    card.appendChild(house);
     card.appendChild(details);
     card.appendChild(termSession);
     card.appendChild(tableWrap);
