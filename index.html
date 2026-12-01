@@ -34,38 +34,61 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .result-table th,.result-table td{border:1px solid #ddd;padding:9px;text-align:center}
 .result-table th{background:#075b42;color:white}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.report-sheet{background:white;color:#111;text-align:left;border:1px solid #aaa;padding:22px;margin:15px auto;max-width:800px}
-.report-school{text-align:center;border-bottom:3px double #075b42;padding-bottom:12px}
-.report-school h2{color:#075b42;margin:5px}
-.report-logo{max-width:85px;max-height:85px;object-fit:contain}
-.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
-.report-meta p{margin:5px 0}
-.report-sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
-.report-sheet th,.report-sheet td{border:1px solid #555;padding:7px;text-align:center}
+.preview-image{display:block;max-width:180px;max-height:100px;object-fit:contain;margin:8px auto;border:1px solid #ddd;padding:5px}
+.upload-box{border:1px dashed #999;padding:10px;border-radius:8px;margin:10px 0}
+.report-sheet{background:white;color:#111;text-align:left;border:1px solid #aaa;padding:6mm;margin:15px auto;width:100%;max-width:800px}
+.report-header{display:flex;align-items:center;gap:14px;text-align:left;border-bottom:3px double #075b42;padding-bottom:7px}
+.report-logo{width:75px;height:75px;object-fit:contain;flex-shrink:0}
+.report-school-info{flex:1;text-align:left}
+.report-school-info h2{color:#075b42;margin:2px 0;font-size:19px}
+.report-school-info p{margin:2px 0;font-size:10px}
+.report-title{text-align:center;font-size:15px;margin:8px 0}
+.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:8px 0;font-size:10px}
+.report-meta p{margin:2px 0}
+.report-sheet table{width:100%;border-collapse:collapse;margin:7px 0;font-size:9px}
+.report-sheet th,.report-sheet td{border:1px solid #555;padding:4px 3px;text-align:center}
 .report-sheet th{background:#e8f5ee}
 .report-sheet .report-left{text-align:left}
-.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.report-summary div{border:1px solid #aaa;padding:8px;text-align:center}
-.report-comments{border:1px solid #aaa;padding:10px;margin:10px 0;min-height:35px}
-.report-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:35px;text-align:center}
-.signature-line{border-top:1px solid #222;padding-top:7px;margin-top:35px;font-size:12px}
-@media(max-width:600px){.grid2,.report-meta{grid-template-columns:1fr}.report-summary{grid-template-columns:1fr 1fr}.report-signatures{grid-template-columns:1fr}.report-sheet{padding:10px}}
+.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0}
+.report-summary div{border:1px solid #aaa;padding:5px;text-align:center;font-size:9px}
+.report-comments{border:1px solid #aaa;padding:5px;margin:5px 0;font-size:9px;line-height:1.25}
+.report-comments p{margin:2px 0}
+.report-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;text-align:center}
+.signature-image{height:35px;max-width:100px;max-height:35px;object-fit:contain;display:block;margin:0 auto 3px}
+.signature-line{border-top:1px solid #222;padding-top:4px;margin-top:3px;font-size:9px;min-height:22px}
+.report-footer{text-align:center;font-size:8px;margin-top:7px}
+@media(max-width:600px){
+ main{margin:10px;padding:12px}
+ .grid2,.report-meta{grid-template-columns:1fr}
+ .report-summary{grid-template-columns:repeat(2,1fr)}
+ .report-signatures{gap:5px}
+ .report-sheet{padding:5px}
+ .report-sheet table{font-size:7px}
+ .report-sheet th,.report-sheet td{padding:3px 1px}
+}
+@page{size:A4 portrait;margin:0}
 @media print{
  body{background:white}
  header,main>h2,main>p,#loginBox,#resetBox,#message,#adminDashboard,#teacherDashboard,
  #teachersSection,#studentsSection,#resultsSection,#savedResultsSection,#approveResultsSection,
  #classesSection,#subjectsSection,#reportSettingsSection,#reportControls,#reportAssessmentEditor,
- .no-print{display:none!important}
- main{max-width:none;margin:0;padding:0;box-shadow:none}
+ #reportPrintControls,.no-print{display:none!important}
+ main{max-width:none;width:100%;margin:0;padding:0;box-shadow:none;border-radius:0}
+ #reportsSection{display:block!important}
  #reportOutput{display:block!important}
- .report-sheet{max-width:none;border:0;margin:0;padding:8mm;page-break-after:always}
- .report-sheet:last-child{page-break-after:auto}
+ .report-sheet{
+  width:210mm;height:297mm;max-width:none;max-height:297mm;
+  overflow:hidden;border:0;margin:0;padding:6mm;
+  page-break-after:always;break-after:page;
+ }
+ .report-sheet:last-child{page-break-after:auto;break-after:auto}
 }
 </style>
 </head>
 <body>
 <header>
-<h1>MABWAS</h1><h2>EXAMINATION PORTAL</h2>
+<h1>MABWAS</h1>
+<h2>EXAMINATION PORTAL</h2>
 <p>Mu’assasatu Ahlil Baiti Wassahaba</p>
 <p>Zaria, Kaduna State, Nigeria</p>
 </header>
@@ -81,12 +104,14 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="loginBtn">Login</button>
 <p><a id="forgotBtn">Forgot Administrator Password?</a></p>
 </div>
+
 <div id="resetBox" hidden>
 <h3>Create New Password</h3>
 <input type="password" id="newPassword" placeholder="Enter New Password">
 <input type="password" id="confirmPassword" placeholder="Confirm New Password">
 <button id="savePassword">Save New Password</button>
 </div>
+
 <p id="message"></p>
 
 <div id="adminDashboard" hidden>
@@ -125,9 +150,11 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="saveClassBtn">Save Class</button>
 <button id="cancelClassEditBtn" class="secondary" hidden>Cancel Edit</button>
 </div>
-<div class="section"><h3>All Classes</h3>
+<div class="section">
+<h3>All Classes</h3>
 <button id="refreshClassesBtn" class="secondary">Refresh Classes</button>
-<div id="classesList"></div></div>
+<div id="classesList"></div>
+</div>
 <button id="backFromClassesBtn">Back to Dashboard</button>
 </div>
 
@@ -140,9 +167,11 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="saveSubjectBtn">Save Subject</button>
 <button id="cancelSubjectEditBtn" class="secondary" hidden>Cancel Edit</button>
 </div>
-<div class="section"><h3>All Subjects</h3>
+<div class="section">
+<h3>All Subjects</h3>
 <button id="refreshSubjectsBtn" class="secondary">Refresh Subjects</button>
-<div id="subjectsList"></div></div>
+<div id="subjectsList"></div>
+</div>
 <button id="backFromSubjectsBtn">Back to Dashboard</button>
 </div>
 
@@ -150,9 +179,11 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <h2>Manage Students</h2>
 <div class="info" id="teacherStudentClassInfo">
 <strong>Assigned Class:</strong><p id="studentsClassName"></p>
-<p class="small">You can manage students in your assigned class only.</p></div>
+<p class="small">You can manage students in your assigned class only.</p>
+</div>
 <div class="section" id="adminStudentClassBox" hidden>
-<label>Select Class</label><select id="adminStudentClass"></select></div>
+<label>Select Class</label><select id="adminStudentClass"></select>
+</div>
 <div class="section">
 <h3 id="studentFormTitle">Register New Student</h3>
 <input type="hidden" id="editStudentId">
@@ -162,29 +193,36 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="saveStudentBtn">Save Student</button>
 <button id="cancelStudentEditBtn" class="secondary" hidden>Cancel Edit</button>
 </div>
-<div class="section"><h3 id="studentsListTitle">Students in Your Class</h3>
+<div class="section">
+<h3 id="studentsListTitle">Students in Your Class</h3>
 <button id="refreshStudentsBtn" class="secondary">Refresh Student List</button>
-<div id="studentsList"></div></div>
+<div id="studentsList"></div>
+</div>
 <button id="backFromStudentsBtn">Back to Dashboard</button>
 </div>
 
 <div id="resultsSection" hidden>
 <h2>Enter Students' Results</h2>
 <div class="section" id="adminResultClassBox" hidden>
-<label>Select Class</label><select id="adminResultClass"></select></div>
-<div class="info" id="teacherResultClassInfo"><strong>Assigned Class:</strong><p id="resultsClassName"></p></div>
+<label>Select Class</label><select id="adminResultClass"></select>
+</div>
+<div class="info" id="teacherResultClassInfo">
+<strong>Assigned Class:</strong><p id="resultsClassName"></p>
+</div>
 <label>Academic Session</label><select id="resultSession"></select>
 <label>Select Student</label><select id="resultStudent"></select>
 <label>Select Subject</label><select id="resultSubject"></select>
 <label>Select Term</label><select id="resultTerm"></select>
-<div class="section"><h3>Enter Marks</h3>
+<div class="section">
+<h3>Enter Marks</h3>
 <label>CA 1 (Maximum 20)</label><input type="number" id="ca1" min="0" max="20">
 <label>CA 2 (Maximum 20)</label><input type="number" id="ca2" min="0" max="20">
 <label>Examination (Maximum 60)</label><input type="number" id="exam" min="0" max="60">
 <div class="total-box">Total: <span id="totalMarks">0</span> / 100</div>
 <p id="gradePreview">Grade: -</p>
 <button id="saveResultBtn">Save Result</button>
-<button id="backFromResultsBtn" class="secondary">Back to Dashboard</button></div>
+<button id="backFromResultsBtn" class="secondary">Back to Dashboard</button>
+</div>
 <p class="small">Approved results cannot be edited by teachers.</p>
 </div>
 
@@ -202,13 +240,19 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 
 <div id="approveResultsSection" hidden>
 <h2>Approve Students' Results</h2>
-<div class="info"><p>Administrator / Examination Officer</p>
-<p>Review results entered by teachers and approve them.</p></div>
+<div class="info">
+<p>Administrator / Examination Officer</p>
+<p>Review results entered by teachers and approve them.</p>
+</div>
 <label>Class</label><select id="approvalClass"></select>
 <label>Term</label><select id="approvalTerm"></select>
 <label>Academic Session</label><select id="approvalSession"></select>
 <label>Approval Status</label>
-<select id="approvalStatus"><option value="">All Results</option><option value="false">Pending Approval</option><option value="true">Approved</option></select>
+<select id="approvalStatus">
+<option value="">All Results</option>
+<option value="false">Pending Approval</option>
+<option value="true">Approved</option>
+</select>
 <button id="refreshApprovalBtn" class="secondary">Refresh Results</button>
 <p id="approvalCount"></p><div id="approvalList"></div>
 <button id="backFromApprovalBtn">Back to Dashboard</button>
@@ -225,10 +269,11 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="backToDashboard" class="secondary">Back to Dashboard</button>
 </div>
 
-<!-- REPORT SETTINGS: ADMIN ONLY -->
+<!-- ADMIN REPORT SETTINGS -->
 <div id="reportSettingsSection" hidden>
 <h2>Report Sheet Settings</h2>
 <p class="small">Only Administrator can change these settings.</p>
+
 <div class="section">
 <label>School Name</label><input id="rsSchoolName">
 <label>School Address</label><input id="rsSchoolAddress">
@@ -237,14 +282,31 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <label>School Motto</label><input id="rsMotto">
 <label>Report Sheet Title</label><input id="rsTitle">
 <label>Next Term School Fees</label><input id="rsFees" type="number" min="0" step="0.01">
-<p class="small">Admin can change this amount whenever school fees change. The latest amount will appear on new report sheets.</p>
+<p class="small">You can edit the school fees whenever the amount changes.</p>
 </div>
+
 <div class="section">
 <h3>Signature Names</h3>
 <label>Examination Officer Name</label><input id="rsExamOfficer">
 <label>Headmaster Name</label><input id="rsHeadmaster">
-<p class="small">These names will appear on the report sheet with signature lines. Image signatures can be added later after setting up secure file storage.</p>
 </div>
+
+<div class="section">
+<h3>Headmaster Signature Image</h3>
+<div class="upload-box">
+<input type="file" id="headmasterSignatureFile" accept="image/*">
+<img id="headmasterSignaturePreview" class="preview-image" hidden alt="Headmaster signature preview">
+<p id="headmasterSignatureStatus" class="small">No new image selected.</p>
+</div>
+
+<h3>Examination Officer Signature Image</h3>
+<div class="upload-box">
+<input type="file" id="examOfficerSignatureFile" accept="image/*">
+<img id="examOfficerSignaturePreview" class="preview-image" hidden alt="Examination Officer signature preview">
+<p id="examOfficerSignatureStatus" class="small">No new image selected.</p>
+</div>
+</div>
+
 <div class="section">
 <h3>Optional Report Sections</h3>
 <p class="small">Choose which sections should appear on report sheets.</p>
@@ -264,19 +326,32 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <!-- GENERATE REPORTS -->
 <div id="reportsSection" hidden>
 <h2>Generate Report Sheets</h2>
+
 <div id="reportControls">
 <div class="info" id="reportClassInfo"></div>
 <label>Class</label><select id="reportClass"></select>
 <label>Academic Session</label><select id="reportSession"></select>
 <label>Term</label><select id="reportTerm"></select>
-<label>Student</label><select id="reportStudent"><option value="">All Students in Class</option></select>
+<label>Student</label>
+<select id="reportStudent">
+<option value="">All Students with Approved Results</option>
+</select>
 <button id="loadReportBtn">Load Report Sheet(s)</button>
 <button id="backFromReportsBtn" class="secondary">Back to Dashboard</button>
+
+<div class="section" id="teacherSignatureBox" hidden>
+<h3>Class Teacher Signature</h3>
+<p class="small">Upload your signature image. It will appear on reports for your assigned class.</p>
+<input type="file" id="teacherSignatureFile" accept="image/*">
+<img id="teacherSignaturePreview" class="preview-image" hidden alt="Class teacher signature preview">
+<p id="teacherSignatureStatus" class="small">No new image selected.</p>
+<button id="saveTeacherSignatureBtn">Save Class Teacher Signature</button>
+</div>
 </div>
 
 <div id="reportAssessmentEditor" class="section" hidden>
 <h3>Student Report Assessment / Comments</h3>
-<p class="small">Select a student above, then fill in these details and save them.</p>
+<p class="small">Comments are suggested automatically from the student's average. You can edit them before saving.</p>
 <label>Conduct</label><input id="assessConduct" placeholder="e.g. Excellent">
 <label>Punctuality</label><input id="assessPunctuality" placeholder="e.g. Very Good">
 <label>Attendance</label><input id="assessAttendance" placeholder="e.g. 90 days present">
@@ -286,6 +361,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <label>Next Term Begins</label><input id="assessNextTerm" type="date">
 <button id="saveAssessmentBtn">Save Student Assessment</button>
 </div>
+
 <div id="reportOutput"></div>
 <div class="no-print" id="reportPrintControls" hidden>
 <button id="printReportsBtn">Print / Save as PDF</button>
@@ -303,7 +379,8 @@ const $=id=>document.getElementById(id);
 
 let currentProfile=null,savedResultsCache=[],selectedStudentClassId=null,selectedResultClassId=null;
 let reportSettings=null,reportStudents=[],reportResults=[],reportAssessments={},reportSubjects=[],reportClasses=[];
-let selectedReportClassId=null,selectedReportStudentId=null;
+let selectedReportClassId=null,selectedReportStudentId=null,reportTeacher=null;
+let teacherSignatureUrl=null,headmasterSignatureUrl=null,examOfficerSignatureUrl=null;
 
 const sectionIds=[
 "loginBox","resetBox","adminDashboard","teacherDashboard","teachersSection",
@@ -387,9 +464,9 @@ async function checkRecovery(){
   hideAllSections();$("resetBox").hidden=false;
  }
 }
-supabaseClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){
- hideAllSections();$("resetBox").hidden=false;
-}});
+supabaseClient.auth.onAuthStateChange(event=>{
+ if(event==="PASSWORD_RECOVERY"){hideAllSections();$("resetBox").hidden=false}
+});
 checkRecovery();
 
 /* CLASSES AND TEACHERS */
@@ -397,7 +474,7 @@ async function loadClasses(){
  const {data,error}=await supabaseClient.from("classes").select("id,name").eq("is_active",true).order("name");
  if(error)return;
  const select=$("teacherClass");select.innerHTML='<option value="">Select Class</option>';
- (data||[]).forEach(c=>{const o=new Option(c.name,c.id);select.add(o)});
+ (data||[]).forEach(c=>select.add(new Option(c.name,c.id)));
 }
 $("manageTeachersBtn").onclick=async()=>{
  if(currentProfile?.role!=="admin")return;
@@ -418,13 +495,16 @@ async function getFunctionErrorDetails(error){
  return error?.message||"Unknown error";
 }
 $("createTeacherBtn").onclick=async()=>{
- const full_name=$("teacherFullName").value.trim(),username=$("teacherUsername").value.trim().toLowerCase();
+ const full_name=$("teacherFullName").value.trim();
+ const username=$("teacherUsername").value.trim().toLowerCase();
  const password=$("teacherPassword").value,class_id=$("teacherClass").value;
  if(!full_name||!username||!password||!class_id){showMessage("Please complete all teacher details.");return}
  if(password.length<8){showMessage("Password must be at least 8 characters.");return}
  const b=$("createTeacherBtn");b.disabled=true;b.textContent="Creating account...";
  try{
-  const {data,error}=await supabaseClient.functions.invoke("create-teacher-",{body:{full_name,username,password,class_id}});
+  const {data,error}=await supabaseClient.functions.invoke("create-teacher-",{
+   body:{full_name,username,password,class_id}
+  });
   if(error)throw new Error(await getFunctionErrorDetails(error));
   if(!data?.success)throw new Error(data?.error||"Teacher account creation failed.");
   showMessage("Teacher account created successfully. Username: "+data.username);
@@ -448,7 +528,8 @@ async function loadManagedClasses(){
  (data||[]).forEach(c=>{
   const card=document.createElement("div");card.className="manage-card";
   const n=document.createElement("strong");n.textContent=c.name;
-  const st=document.createElement("p");st.className=c.is_active?"status-active":"status-inactive";st.textContent=c.is_active?"Active Class":"Inactive Class";
+  const st=document.createElement("p");st.className=c.is_active?"status-active":"status-inactive";
+  st.textContent=c.is_active?"Active Class":"Inactive Class";
   const e=document.createElement("button");e.textContent="Edit Class";e.onclick=()=>editClass(c);
   const t=document.createElement("button");t.className=c.is_active?"danger":"success";
   t.textContent=c.is_active?"Deactivate Class":"Reactivate Class";t.onclick=()=>changeClassStatus(c);
@@ -456,11 +537,13 @@ async function loadManagedClasses(){
  });
 }
 function resetClassForm(){
- $("editClassId").value="";$("className").value="";$("classFormTitle").textContent="Add New Class";
+ $("editClassId").value="";$("className").value="";
+ $("classFormTitle").textContent="Add New Class";
  $("saveClassBtn").textContent="Save Class";$("cancelClassEditBtn").hidden=true;
 }
 function editClass(c){
- $("editClassId").value=c.id;$("className").value=c.name;$("classFormTitle").textContent="Edit Class";
+ $("editClassId").value=c.id;$("className").value=c.name;
+ $("classFormTitle").textContent="Edit Class";
  $("saveClassBtn").textContent="Update Class";$("cancelClassEditBtn").hidden=false;
 }
 $("cancelClassEditBtn").onclick=resetClassForm;
@@ -475,7 +558,8 @@ $("saveClassBtn").onclick=async()=>{
 async function changeClassStatus(c){
  if(!confirm("Change status of "+c.name+"?"))return;
  const {error}=await supabaseClient.from("classes").update({is_active:!c.is_active}).eq("id",c.id);
- if(error)showMessage(error.message);else{showMessage("Class status updated.");await loadManagedClasses();await loadClasses()}
+ if(error)showMessage(error.message);
+ else{showMessage("Class status updated.");await loadManagedClasses();await loadClasses()}
 }
 $("refreshClassesBtn").onclick=loadManagedClasses;
 $("backFromClassesBtn").onclick=backDashboard;
@@ -493,7 +577,8 @@ async function loadManagedSubjects(){
  (data||[]).forEach(s=>{
   const card=document.createElement("div");card.className="manage-card";
   const n=document.createElement("strong");n.textContent=s.name;
-  const st=document.createElement("p");st.className=s.is_active?"status-active":"status-inactive";st.textContent=s.is_active?"Active Subject":"Inactive Subject";
+  const st=document.createElement("p");st.className=s.is_active?"status-active":"status-inactive";
+  st.textContent=s.is_active?"Active Subject":"Inactive Subject";
   const e=document.createElement("button");e.textContent="Edit Subject";e.onclick=()=>editSubject(s);
   const t=document.createElement("button");t.className=s.is_active?"danger":"success";
   t.textContent=s.is_active?"Deactivate Subject":"Reactivate Subject";t.onclick=()=>changeSubjectStatus(s);
@@ -501,11 +586,13 @@ async function loadManagedSubjects(){
  });
 }
 function resetSubjectForm(){
- $("editSubjectId").value="";$("subjectName").value="";$("subjectFormTitle").textContent="Add New Subject";
+ $("editSubjectId").value="";$("subjectName").value="";
+ $("subjectFormTitle").textContent="Add New Subject";
  $("saveSubjectBtn").textContent="Save Subject";$("cancelSubjectEditBtn").hidden=true;
 }
 function editSubject(s){
- $("editSubjectId").value=s.id;$("subjectName").value=s.name;$("subjectFormTitle").textContent="Edit Subject";
+ $("editSubjectId").value=s.id;$("subjectName").value=s.name;
+ $("subjectFormTitle").textContent="Edit Subject";
  $("saveSubjectBtn").textContent="Update Subject";$("cancelSubjectEditBtn").hidden=false;
 }
 $("cancelSubjectEditBtn").onclick=resetSubjectForm;
@@ -519,7 +606,8 @@ $("saveSubjectBtn").onclick=async()=>{
 };
 async function changeSubjectStatus(s){
  const {error}=await supabaseClient.from("subjects").update({is_active:!s.is_active}).eq("id",s.id);
- if(error)showMessage(error.message);else{showMessage("Subject status updated.");await loadManagedSubjects()}
+ if(error)showMessage(error.message);
+ else{showMessage("Subject status updated.");await loadManagedSubjects()}
 }
 $("refreshSubjectsBtn").onclick=loadManagedSubjects;
 $("backFromSubjectsBtn").onclick=backDashboard;
@@ -570,7 +658,8 @@ async function loadStudentsList(){
   const n=document.createElement("strong");n.textContent=s.full_name;
   const reg=document.createElement("p");reg.textContent="Registration Number: "+(s.registration_number||"Not provided");
   const house=document.createElement("p");house.textContent="House: "+(s.house||"Not provided");
-  const st=document.createElement("p");st.className=s.is_active?"status-active":"status-inactive";st.textContent=s.is_active?"Active Student":"Inactive Student";
+  const st=document.createElement("p");st.className=s.is_active?"status-active":"status-inactive";
+  st.textContent=s.is_active?"Active Student":"Inactive Student";
   const e=document.createElement("button");e.textContent="Edit Student";e.onclick=()=>editStudent(s);
   const t=document.createElement("button");t.className=s.is_active?"danger":"success";
   t.textContent=s.is_active?"Deactivate Student":"Reactivate Student";t.onclick=()=>changeStudentStatus(s);
@@ -578,15 +667,16 @@ async function loadStudentsList(){
  });
 }
 function resetStudentForm(){
- $("editStudentId").value="";$("studentFullName").value="";$("studentRegNo").value="";$("studentHouse").value="";
- $("studentFormTitle").textContent="Register New Student";$("saveStudentBtn").textContent="Save Student";
- $("cancelStudentEditBtn").hidden=true;
+ $("editStudentId").value="";$("studentFullName").value="";
+ $("studentRegNo").value="";$("studentHouse").value="";
+ $("studentFormTitle").textContent="Register New Student";
+ $("saveStudentBtn").textContent="Save Student";$("cancelStudentEditBtn").hidden=true;
 }
 function editStudent(s){
  $("editStudentId").value=s.id;$("studentFullName").value=s.full_name;
  $("studentRegNo").value=s.registration_number||"";$("studentHouse").value=s.house||"";
- $("studentFormTitle").textContent="Edit Student Details";$("saveStudentBtn").textContent="Update Student";
- $("cancelStudentEditBtn").hidden=false;
+ $("studentFormTitle").textContent="Edit Student Details";
+ $("saveStudentBtn").textContent="Update Student";$("cancelStudentEditBtn").hidden=false;
 }
 $("cancelStudentEditBtn").onclick=resetStudentForm;
 $("saveStudentBtn").onclick=async()=>{
@@ -602,7 +692,8 @@ async function changeStudentStatus(s){
  const cid=studentClassId();if(!cid)return;
  if(!confirm("Change status of "+s.full_name+"?"))return;
  const {error}=await supabaseClient.from("students").update({is_active:!s.is_active}).eq("id",s.id).eq("class_id",cid);
- if(error)showMessage(error.message);else{showMessage("Student status updated.");await loadStudentsList()}
+ if(error)showMessage(error.message);
+ else{showMessage("Student status updated.");await loadStudentsList()}
 }
 $("refreshStudentsBtn").onclick=loadStudentsList;
 $("backFromStudentsBtn").onclick=backDashboard;
@@ -644,7 +735,8 @@ async function loadResultEntryData(){
  (te.data||[]).forEach(t=>$("resultTerm").add(new Option(t.term_name,t.term_name)));
  $("resultSession").innerHTML='<option value="">Select Academic Session</option>';
  (se.data||[]).forEach(s=>$("resultSession").add(new Option(s.session_name,s.session_name)));
- const current=(se.data||[]).find(s=>s.is_current);if(current)$("resultSession").value=current.session_name;
+ const current=(se.data||[]).find(s=>s.is_current);
+ if(current)$("resultSession").value=current.session_name;
  if(currentProfile.role==="teacher")await loadResultStudents(currentProfile.class_id);
  clearMarks();
 }
@@ -676,12 +768,14 @@ $("saveResultBtn").onclick=async()=>{
  }
  const ca1=Number(a),ca2=Number(b),exam=Number(c);
  if(!Number.isInteger(ca1)||ca1<0||ca1>20||!Number.isInteger(ca2)||ca2<0||ca2>20||
- !Number.isInteger(exam)||exam<0||exam>60){showMessage("Check marks: CA1/CA2 maximum 20, Exam maximum 60.");return}
+ !Number.isInteger(exam)||exam<0||exam>60){
+  showMessage("Check marks: CA1/CA2 maximum 20, Exam maximum 60.");return;
+ }
  const {data:existing,error:check}=await supabaseClient.from("results").select("id,is_approved")
   .eq("student_id",student_id).eq("subject_id",subject_id).eq("term",term).eq("session",session).maybeSingle();
  if(check){showMessage(check.message);return}
  if(existing?.is_approved){showMessage("This result is approved. Admin must unlock it first.");return}
- const values={student_id,subject_id,term,session,ca1,ca2,exam,class_id:cid};
+ const values={student_id,subject_id,term,session,ca1,ca2,exam,total:ca1+ca2+exam,class_id:cid};
  const r=existing?await supabaseClient.from("results").update(values).eq("id",existing.id).eq("is_approved",false).select().single():
   await supabaseClient.from("results").insert(values).select().single();
  if(r.error){showMessage("Save error: "+r.error.message);return}
@@ -695,9 +789,10 @@ async function getResultsForCurrentUser(){
  let q=supabaseClient.from("results").select("id,student_id,subject_id,class_id,term,session,ca1,ca2,exam,total,is_approved,created_at").order("created_at",{ascending:false});
  if(currentProfile.role==="teacher")q=q.eq("class_id",currentProfile.class_id);
  const {data,error}=await q;if(error)throw error;
- const rows=data||[];
- if(!rows.length)return [];
- const ids=[...new Set(rows.map(r=>r.student_id))],subs=[...new Set(rows.map(r=>r.subject_id))],cls=[...new Set(rows.map(r=>r.class_id).filter(Boolean))];
+ const rows=data||[];if(!rows.length)return [];
+ const ids=[...new Set(rows.map(r=>r.student_id))];
+ const subs=[...new Set(rows.map(r=>r.subject_id))];
+ const cls=[...new Set(rows.map(r=>r.class_id).filter(Boolean))];
  const [st,su,cl]=await Promise.all([
   supabaseClient.from("students").select("id,full_name,registration_number,house").in("id",ids),
   supabaseClient.from("subjects").select("id,name").in("id",subs),
@@ -706,8 +801,10 @@ async function getResultsForCurrentUser(){
  if(st.error||su.error||cl.error)throw(st.error||su.error||cl.error);
  const sm=new Map(st.data.map(x=>[x.id,x])),um=new Map(su.data.map(x=>[x.id,x])),cm=new Map(cl.data.map(x=>[x.id,x]));
  return rows.map(r=>({...r,studentName:sm.get(r.student_id)?.full_name||"Unknown Student",
-  registrationNumber:sm.get(r.student_id)?.registration_number||"",studentHouse:sm.get(r.student_id)?.house||"",
-  subjectName:um.get(r.subject_id)?.name||"Unknown Subject",className:cm.get(r.class_id)?.name||"Unknown Class"}));
+  registrationNumber:sm.get(r.student_id)?.registration_number||"",
+  studentHouse:sm.get(r.student_id)?.house||"",
+  subjectName:um.get(r.subject_id)?.name||"Unknown Subject",
+  className:cm.get(r.class_id)?.name||"Unknown Class"}));
 }
 async function loadSavedResults(){
  $("savedResultsList").textContent="Loading...";
@@ -720,8 +817,9 @@ async function loadSavedResults(){
   [...new Set(savedResultsCache.map(r=>r.term))].forEach(x=>$("filterTerm").add(new Option(x,x)));
   $("filterSession").innerHTML='<option value="">All Sessions</option>';
   [...new Set(savedResultsCache.map(r=>r.session))].forEach(x=>$("filterSession").add(new Option(x,x)));
-  if(currentProfile.role==="teacher"){$("filterClass").disabled=true;$("filterClass").value=currentProfile.class_id}
-  else $("filterClass").disabled=false;
+  if(currentProfile.role==="teacher"){
+   $("filterClass").disabled=true;$("filterClass").value=currentProfile.class_id;
+  }else $("filterClass").disabled=false;
   displaySavedResults();showMessage("Saved results loaded.");
  }catch(e){$("savedResultsList").textContent=e.message;showMessage("Results error: "+e.message)}
 }
@@ -732,12 +830,12 @@ function displaySavedResults(){
  const list=$("savedResultsList");list.innerHTML="";
  rows.forEach(r=>{
   const d=document.createElement("div");d.className="result-card";
-  d.innerHTML="";
   const n=document.createElement("strong");n.textContent=r.studentName;
   const p=document.createElement("p");p.textContent=r.className+" | "+r.subjectName+" | "+r.term+" | "+r.session;
   const m=document.createElement("p");m.textContent="CA1 "+r.ca1+"/20 | CA2 "+r.ca2+"/20 | Exam "+r.exam+"/60 | Total "+r.total+"/100";
   const g=document.createElement("p");g.textContent="Grade: "+getGrade(Number(r.total||0));
-  const s=document.createElement("p");s.className=r.is_approved?"approved":"pending";s.textContent=r.is_approved?"Approved":"Pending Approval";
+  const s=document.createElement("p");s.className=r.is_approved?"approved":"pending";
+  s.textContent=r.is_approved?"Approved":"Pending Approval";
   d.append(n,p,m,g,s);list.append(d);
  });
  if(!rows.length)list.textContent="No results found.";
@@ -764,10 +862,8 @@ $("approveResultsBtn").onclick=async()=>{
  if(currentProfile?.role!=="admin")return;
  hideAllSections();$("approveResultsSection").hidden=false;
  showMessage("Loading results...");
- try{
-  savedResultsCache=await getResultsForCurrentUser();
-  populateApprovalFilters();displayApprovalResults();
- }catch(e){showMessage(e.message)}
+ try{savedResultsCache=await getResultsForCurrentUser();populateApprovalFilters();displayApprovalResults()}
+ catch(e){showMessage(e.message)}
 };
 function populateApprovalFilters(){
  const classes=[...new Map(savedResultsCache.map(r=>[r.class_id,{id:r.class_id,name:r.className}])).values()].filter(x=>x.id);
@@ -788,7 +884,8 @@ function displayApprovalResults(){
   const n=document.createElement("strong");n.textContent=r.studentName;
   const p=document.createElement("p");p.textContent=r.className+" | "+r.subjectName+" | "+r.term+" | "+r.session;
   const m=document.createElement("p");m.textContent="Total: "+r.total+"/100 | "+getGrade(Number(r.total||0));
-  const st=document.createElement("p");st.className=r.is_approved?"approved":"pending";st.textContent=r.is_approved?"Approved":"Pending Approval";
+  const st=document.createElement("p");st.className=r.is_approved?"approved":"pending";
+  st.textContent=r.is_approved?"Approved":"Pending Approval";
   const b=document.createElement("button");b.className=r.is_approved?"danger":"success";
   b.textContent=r.is_approved?"Unlock Result for Correction":"Approve Result";
   b.onclick=()=>changeResultApproval(r);
@@ -810,13 +907,68 @@ $("refreshApprovalBtn").onclick=async()=>{
  catch(e){showMessage(e.message)}
 };
 $("backFromApprovalBtn").onclick=backDashboard;
-
 /* REPORT SETTINGS */
 const defaultOptional={
  show_conduct:true,show_punctuality:true,show_attendance:true,
  show_teacher_comment:true,show_head_comment:true,show_promotion:true,
  show_next_term_date:true,show_fees:true
 };
+
+function showImagePreview(file,inputId,imageId,statusId){
+ const img=$(imageId),status=$(statusId);
+ if(!file){
+  img.hidden=true;img.removeAttribute("src");
+  status.textContent="No new image selected.";
+  return;
+ }
+ if(!file.type.startsWith("image/")){
+  showMessage("Please select an image file.");
+  $(inputId).value="";img.hidden=true;return;
+ }
+ if(file.size>2*1024*1024){
+  showMessage("Image must not exceed 2 MB.");
+  $(inputId).value="";img.hidden=true;return;
+ }
+ img.src=URL.createObjectURL(file);img.hidden=false;
+ status.textContent="Image selected. Preview shown above.";
+}
+
+$("headmasterSignatureFile").onchange=()=>{
+ showImagePreview($("headmasterSignatureFile").files[0],"headmasterSignatureFile",
+  "headmasterSignaturePreview","headmasterSignatureStatus");
+};
+$("examOfficerSignatureFile").onchange=()=>{
+ showImagePreview($("examOfficerSignatureFile").files[0],"examOfficerSignatureFile",
+  "examOfficerSignaturePreview","examOfficerSignatureStatus");
+};
+$("teacherSignatureFile").onchange=()=>{
+ showImagePreview($("teacherSignatureFile").files[0],"teacherSignatureFile",
+  "teacherSignaturePreview","teacherSignatureStatus");
+};
+
+function setSavedImage(url,imageId,statusId,label){
+ const img=$(imageId),status=$(statusId);
+ if(url){
+  img.src=url;img.hidden=false;status.textContent=label+" already saved.";
+ }else{
+  img.hidden=true;img.removeAttribute("src");status.textContent="No signature saved yet.";
+ }
+}
+
+async function uploadSignature(file,folder){
+ if(!file) return null;
+ if(!file.type.startsWith("image/"))throw new Error("Please select a valid image.");
+ if(file.size>2*1024*1024)throw new Error("Signature image must not exceed 2 MB.");
+ const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const path=folder+"/"+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+(ext||"png");
+ const {error}=await supabaseClient.storage.from("report-signatures")
+  .upload(path,file,{upsert:true,contentType:file.type});
+ if(error)throw error;
+ const {data}=supabaseClient.storage.from("report-signatures").getPublicUrl(path);
+ if(!data?.publicUrl)throw new Error("Could not get the public image URL.");
+ return data.publicUrl;
+}
+
 async function loadReportSettings(){
  const {data,error}=await supabaseClient.from("report_settings").select("*").eq("id",1).single();
  if(error)throw error;
@@ -830,6 +982,14 @@ async function loadReportSettings(){
  $("rsFees").value=data.next_term_school_fees??0;
  $("rsExamOfficer").value=data.examination_officer_name||"";
  $("rsHeadmaster").value=data.headmaster_name||"";
+ headmasterSignatureUrl=data.headmaster_signature_url||null;
+ examOfficerSignatureUrl=data.examination_officer_signature_url||null;
+ setSavedImage(headmasterSignatureUrl,"headmasterSignaturePreview",
+  "headmasterSignatureStatus","Headmaster signature");
+ setSavedImage(examOfficerSignatureUrl,"examOfficerSignaturePreview",
+  "examOfficerSignatureStatus","Examination Officer signature");
+ $("headmasterSignatureFile").value="";
+ $("examOfficerSignatureFile").value="";
  const o={...defaultOptional,...(data.optional_sections||{})};
  $("showConduct").checked=o.show_conduct!==false;
  $("showPunctuality").checked=o.show_punctuality!==false;
@@ -840,6 +1000,7 @@ async function loadReportSettings(){
  $("showNextTermDate").checked=o.show_next_term_date!==false;
  $("showFees").checked=o.show_fees!==false;
 }
+
 $("openReportSettingsBtn").onclick=async()=>{
  if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
  hideAllSections();$("reportSettingsSection").hidden=false;
@@ -847,47 +1008,70 @@ $("openReportSettingsBtn").onclick=async()=>{
  try{await loadReportSettings();showMessage("Report settings loaded.")}
  catch(e){showMessage("Could not load report settings: "+e.message)}
 };
+
 $("saveReportSettingsBtn").onclick=async()=>{
  if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
  const fees=Number($("rsFees").value);
- if(!Number.isFinite(fees)||fees<0){showMessage("Enter a valid Next Term School Fees amount.");return}
- const optional_sections={
-  show_conduct:$("showConduct").checked,
-  show_punctuality:$("showPunctuality").checked,
-  show_attendance:$("showAttendance").checked,
-  show_teacher_comment:$("showTeacherComment").checked,
-  show_head_comment:$("showHeadComment").checked,
-  show_promotion:$("showPromotion").checked,
-  show_next_term_date:$("showNextTermDate").checked,
-  show_fees:$("showFees").checked
- };
- const values={
-  school_name:$("rsSchoolName").value.trim(),
-  school_address:$("rsSchoolAddress").value.trim(),
-  school_phone:$("rsSchoolPhone").value.trim(),
-  school_logo_url:$("rsLogo").value.trim(),
-  school_motto:$("rsMotto").value.trim(),
-  report_title:$("rsTitle").value.trim(),
-  next_term_school_fees:fees,
-  examination_officer_name:$("rsExamOfficer").value.trim(),
-  headmaster_name:$("rsHeadmaster").value.trim(),
-  optional_sections,updated_at:new Date().toISOString()
- };
- const {error}=await supabaseClient.from("report_settings").update(values).eq("id",1);
- if(error){showMessage("Could not save report settings: "+error.message);return}
- showMessage("Report Sheet Settings saved successfully.");
- await loadReportSettings();
+ if(!Number.isFinite(fees)||fees<0){
+  showMessage("Enter a valid Next Term School Fees amount.");return;
+ }
+ const b=$("saveReportSettingsBtn");b.disabled=true;b.textContent="Saving...";
+ try{
+  let hmUrl=headmasterSignatureUrl,eoUrl=examOfficerSignatureUrl;
+  const hmFile=$("headmasterSignatureFile").files[0];
+  const eoFile=$("examOfficerSignatureFile").files[0];
+  if(hmFile)hmUrl=await uploadSignature(hmFile,"headmaster");
+  if(eoFile)eoUrl=await uploadSignature(eoFile,"examination-officer");
+
+  const optional_sections={
+   show_conduct:$("showConduct").checked,
+   show_punctuality:$("showPunctuality").checked,
+   show_attendance:$("showAttendance").checked,
+   show_teacher_comment:$("showTeacherComment").checked,
+   show_head_comment:$("showHeadComment").checked,
+   show_promotion:$("showPromotion").checked,
+   show_next_term_date:$("showNextTermDate").checked,
+   show_fees:$("showFees").checked
+  };
+  const values={
+   school_name:$("rsSchoolName").value.trim(),
+   school_address:$("rsSchoolAddress").value.trim(),
+   school_phone:$("rsSchoolPhone").value.trim(),
+   school_logo_url:$("rsLogo").value.trim(),
+   school_motto:$("rsMotto").value.trim(),
+   report_title:$("rsTitle").value.trim(),
+   next_term_school_fees:fees,
+   examination_officer_name:$("rsExamOfficer").value.trim(),
+   headmaster_name:$("rsHeadmaster").value.trim(),
+   examination_officer_signature_url:eoUrl,
+   headmaster_signature_url:hmUrl,
+   optional_sections,updated_at:new Date().toISOString()
+  };
+  const {error}=await supabaseClient.from("report_settings").update(values).eq("id",1);
+  if(error)throw error;
+  headmasterSignatureUrl=hmUrl;examOfficerSignatureUrl=eoUrl;
+  showMessage("Report Sheet Settings saved successfully.");
+  await loadReportSettings();
+ }catch(e){showMessage("Could not save report settings: "+e.message)}
+ finally{b.disabled=false;b.textContent="Save Report Settings"}
 };
 $("backFromReportSettingsBtn").onclick=backDashboard;
 
 /* REPORT GENERATION */
 async function openReports(){
  hideAllSections();$("reportsSection").hidden=false;
- $("reportOutput").innerHTML="";$("reportPrintControls").hidden=true;$("reportAssessmentEditor").hidden=true;
- $("reportStudent").innerHTML='<option value="">All Students in Class</option>';
+ $("reportOutput").innerHTML="";
+ $("reportPrintControls").hidden=true;
+ $("reportAssessmentEditor").hidden=true;
+ $("reportStudent").innerHTML='<option value="">All Students with Approved Results</option>';
+ $("teacherSignatureBox").hidden=currentProfile?.role!=="teacher";
+ $("teacherSignatureFile").value="";
+ teacherSignatureUrl=null;
+
  if(currentProfile.role==="admin"){
   $("reportClass").disabled=false;
-  const {data,error}=await supabaseClient.from("classes").select("id,name").eq("is_active",true).order("name");
+  const {data,error}=await supabaseClient.from("classes")
+   .select("id,name").eq("is_active",true).order("name");
   if(error){showMessage(error.message);return}
   reportClasses=data||[];
   $("reportClass").innerHTML='<option value="">Select Class</option>';
@@ -895,12 +1079,17 @@ async function openReports(){
   $("reportClassInfo").textContent="Administrator can generate reports for any class.";
  }else{
   $("reportClass").disabled=true;
-  const {data,error}=await supabaseClient.from("classes").select("id,name").eq("id",currentProfile.class_id).single();
+  const {data,error}=await supabaseClient.from("classes")
+   .select("id,name").eq("id",currentProfile.class_id).single();
   if(error){showMessage(error.message);return}
-  reportClasses=[data];$("reportClass").innerHTML="";
-  $("reportClass").add(new Option(data.name,data.id));$("reportClass").value=data.id;
+  reportClasses=[data];
+  $("reportClass").innerHTML="";
+  $("reportClass").add(new Option(data.name,data.id));
+  $("reportClass").value=data.id;
   $("reportClassInfo").textContent="Your assigned class: "+data.name;
+  await loadTeacherSignature();
  }
+
  const [terms,sessions]=await Promise.all([
   supabaseClient.from("terms").select("term_name").order("term_number"),
   supabaseClient.from("academic_sessions").select("session_name,is_current").order("session_name",{ascending:false})
@@ -910,9 +1099,23 @@ async function openReports(){
  (terms.data||[]).forEach(t=>$("reportTerm").add(new Option(t.term_name,t.term_name)));
  $("reportSession").innerHTML='<option value="">Select Session</option>';
  (sessions.data||[]).forEach(s=>$("reportSession").add(new Option(s.session_name,s.session_name)));
- const cur=(sessions.data||[]).find(s=>s.is_current);if(cur)$("reportSession").value=cur.session_name;
+ const cur=(sessions.data||[]).find(s=>s.is_current);
+ if(cur)$("reportSession").value=cur.session_name;
  try{await loadReportSettings()}catch(e){showMessage("Report settings not available: "+e.message)}
 }
+
+async function loadTeacherSignature(){
+ if(currentProfile?.role!=="teacher")return;
+ const {data,error}=await supabaseClient.from("teachers")
+  .select("full_name,class_id,signature_url")
+  .eq("class_id",currentProfile.class_id);
+ if(error){showMessage("Could not load teacher signature: "+error.message);return}
+ reportTeacher=(data||[]).find(t=>t.full_name===currentProfile.full_name)||(data||[])[0]||null;
+ teacherSignatureUrl=reportTeacher?.signature_url||null;
+ setSavedImage(teacherSignatureUrl,"teacherSignaturePreview",
+  "teacherSignatureStatus","Class Teacher signature");
+}
+
 $("generateReportsBtn").onclick=()=>{
  if(currentProfile?.role!=="admin")return;
  openReports();
@@ -922,158 +1125,340 @@ $("teacherReportsBtn").onclick=()=>{
  openReports();
 };
 $("backFromReportsBtn").onclick=backDashboard;
-$("reportClass").onchange=async()=>{
- const cid=$("reportClass").value;
- $("reportStudent").innerHTML='<option value="">All Students in Class</option>';
- if(!cid)return;
- const {data,error}=await supabaseClient.from("students").select("id,full_name,registration_number")
-  .eq("class_id",cid).eq("is_active",true).order("full_name");
- if(error){showMessage(error.message);return}
- (data||[]).forEach(s=>$("reportStudent").add(new Option(
-  s.registration_number?s.full_name+" ("+s.registration_number+")":s.full_name,s.id)));
-};
+
+async function refreshReportStudentList(){
+ const classId=$("reportClass").value;
+ const term=$("reportTerm").value;
+ const session=$("reportSession").value;
+ $("reportStudent").innerHTML='<option value="">All Students with Approved Results</option>';
+ $("reportOutput").innerHTML="";
+ $("reportPrintControls").hidden=true;
+ $("reportAssessmentEditor").hidden=true;
+ if(!classId||!term||!session)return;
+
+ const {data:results,error}=await supabaseClient.from("results")
+  .select("student_id")
+  .eq("class_id",classId).eq("term",term).eq("session",session)
+  .eq("is_approved",true);
+ if(error){showMessage("Could not load approved students: "+error.message);return}
+ const ids=[...new Set((results||[]).map(r=>r.student_id))];
+ if(!ids.length){
+  $("reportStudent").innerHTML='<option value="">No approved results</option>';
+  showMessage("No students have approved results for this term and session.");
+  return;
+ }
+ const {data:students,error:studentError}=await supabaseClient.from("students")
+  .select("id,full_name,registration_number")
+  .eq("class_id",classId).eq("is_active",true).in("id",ids).order("full_name");
+ if(studentError){showMessage(studentError.message);return}
+ (students||[]).forEach(s=>{
+  $("reportStudent").add(new Option(
+   s.registration_number?s.full_name+" ("+s.registration_number+")":s.full_name,s.id
+  ));
+ });
+ showMessage((students||[]).length+" student(s) have approved results for this selection.");
+}
+
+$("reportClass").onchange=refreshReportStudentList;
+$("reportTerm").onchange=refreshReportStudentList;
+$("reportSession").onchange=refreshReportStudentList;
 
 $("loadReportBtn").onclick=async()=>{
- const classId=$("reportClass").value,term=$("reportTerm").value,session=$("reportSession").value;
- if(!classId||!term||!session){showMessage("Please select class, term and academic session.");return}
+ const classId=$("reportClass").value;
+ const term=$("reportTerm").value;
+ const session=$("reportSession").value;
+ if(!classId||!term||!session){
+  showMessage("Please select class, term and academic session.");return;
+ }
  showMessage("Loading approved results and report details...");
- $("reportOutput").innerHTML="";$("reportPrintControls").hidden=true;
+ $("reportOutput").innerHTML="";
+ $("reportPrintControls").hidden=true;
  try{
   const [students,results,subjects,settings,assessments,teacherRows]=await Promise.all([
-   supabaseClient.from("students").select("id,full_name,registration_number,house")
+   supabaseClient.from("students")
+    .select("id,full_name,registration_number,house")
     .eq("class_id",classId).eq("is_active",true).order("full_name"),
-   supabaseClient.from("results").select("id,student_id,subject_id,ca1,ca2,exam,total,is_approved,class_id")
+   supabaseClient.from("results")
+    .select("id,student_id,subject_id,ca1,ca2,exam,total,is_approved,class_id")
     .eq("class_id",classId).eq("term",term).eq("session",session).eq("is_approved",true),
-   supabaseClient.from("subjects").select("id,name").eq("is_active",true).order("name"),
+   supabaseClient.from("subjects").select("id,name").order("name"),
    supabaseClient.from("report_settings").select("*").eq("id",1).single(),
-   supabaseClient.from("report_assessments").select("*").eq("class_id",classId).eq("term",term).eq("session",session),
-   supabaseClient.from("teachers").select("full_name,class_id").eq("class_id",classId)
+   supabaseClient.from("report_assessments").select("*")
+    .eq("class_id",classId).eq("term",term).eq("session",session),
+   supabaseClient.from("teachers").select("full_name,class_id,signature_url").eq("class_id",classId)
   ]);
-  for(const r of [students,results,subjects,settings,assessments,teacherRows])if(r.error)throw r.error;
-  reportStudents=students.data||[];reportResults=results.data||[];reportSubjects=subjects.data||[];
+  for(const r of [students,results,subjects,settings,assessments,teacherRows]){
+   if(r.error)throw r.error;
+  }
+
+  const approvedIds=new Set((results.data||[]).map(r=>r.student_id));
+  reportStudents=(students.data||[]).filter(s=>approvedIds.has(s.id));
+  reportResults=results.data||[];
+  reportSubjects=subjects.data||[];
   reportSettings=settings.data;
   reportAssessments={};
   (assessments.data||[]).forEach(a=>reportAssessments[a.student_id]=a);
-  if(!reportStudents.length)throw new Error("No active students found in this class.");
+  reportTeacher=(teacherRows.data||[])[0]||null;
+  teacherSignatureUrl=reportTeacher?.signature_url||null;
+
+  if(!reportStudents.length)throw new Error("No active students with approved results found for this class, term and session.");
   if(!reportResults.length)throw new Error("No approved results found for this class, term and session.");
-  const teacherName=teacherRows.data?.[0]?.full_name||"Class Teacher";
+  if(!reportSubjects.length)throw new Error("No subjects found. Please add subjects first.");
+
   const chosen=$("reportStudent").value;
-  selectedReportClassId=classId;selectedReportStudentId=chosen||null;
-  renderReports(term,session,teacherName,chosen);
+  if(chosen&&!approvedIds.has(chosen)){
+   throw new Error("The selected student does not have approved results for this term and session.");
+  }
+  selectedReportClassId=classId;
+  selectedReportStudentId=chosen||null;
+  const teacherName=reportTeacher?.full_name||"Class Teacher";
+  setSavedImage(teacherSignatureUrl,"teacherSignaturePreview",
+   "teacherSignatureStatus","Class Teacher signature");
+  renderReports(term,session,teacherName,chosen||null);
   $("reportAssessmentEditor").hidden=!chosen;
   $("reportPrintControls").hidden=false;
   if(chosen)loadAssessmentForm(chosen);
-  showMessage("Report sheet(s) generated using approved results only.");
+  showMessage("Report sheet(s) generated. Only approved students and results are included.");
  }catch(e){showMessage("Report generation error: "+e.message)}
 };
 
+/* TEACHER SIGNATURE UPLOAD */
+$("saveTeacherSignatureBtn").onclick=async()=>{
+ if(currentProfile?.role!=="teacher"){
+  showMessage("Only the assigned class teacher can upload this signature.");return;
+ }
+ const file=$("teacherSignatureFile").files[0];
+ if(!file){showMessage("Please select a signature image first.");return}
+ const b=$("saveTeacherSignatureBtn");b.disabled=true;b.textContent="Uploading...";
+ try{
+  const url=await uploadSignature(file,"class-teachers/"+currentProfile.class_id);
+  const {error}=await supabaseClient.rpc("save_teacher_signature",{p_signature_url:url});
+  if(error)throw error;
+  teacherSignatureUrl=url;
+  setSavedImage(url,"teacherSignaturePreview","teacherSignatureStatus","Class Teacher signature");
+  showMessage("Class Teacher signature saved successfully.");
+ }catch(e){showMessage("Could not save teacher signature: "+e.message)}
+ finally{b.disabled=false;b.textContent="Save Class Teacher Signature"}
+};
+
+/* REPORT ASSESSMENTS AND AUTOMATIC COMMENTS */
+function automaticTeacherComment(avg){
+ if(avg>=80)return"Excellent performance. Keep up the outstanding effort.";
+ if(avg>=70)return"Very good performance. Continue working hard.";
+ if(avg>=60)return"Good performance. Keep improving.";
+ if(avg>=50)return"Fair performance. More effort is needed.";
+ if(avg>=45)return"You have passed. Work harder to improve.";
+ return"Poor performance. Greater effort and support are needed.";
+}
+function automaticHeadComment(avg){
+ if(avg>=80)return"An excellent result. We commend this achievement.";
+ if(avg>=70)return"Very good result. Maintain this standard.";
+ if(avg>=60)return"A good result. Continue to improve.";
+ if(avg>=50)return"A fair result. More dedication is required.";
+ if(avg>=45)return"Pass. The student should work harder.";
+ return"Performance is below expectation. Serious improvement is needed.";
+}
+function studentAverage(studentId){
+ const rr=reportResults.filter(r=>r.student_id===studentId);
+ if(!rr.length)return 0;
+ return rr.reduce((n,r)=>n+Number(r.total||0),0)/rr.length;
+}
 function loadAssessmentForm(studentId){
  const a=reportAssessments[studentId]||{};
+ const avg=studentAverage(studentId);
  $("assessConduct").value=a.conduct||"";
  $("assessPunctuality").value=a.punctuality||"";
  $("assessAttendance").value=a.attendance||"";
- $("assessTeacherComment").value=a.teacher_comment||"";
- $("assessHeadComment").value=a.head_comment||"";
+ $("assessTeacherComment").value=a.teacher_comment||automaticTeacherComment(avg);
+ $("assessHeadComment").value=a.head_comment||automaticHeadComment(avg);
  $("assessPromotion").value=a.promotion_status||"";
  $("assessNextTerm").value=a.next_term_begins||"";
 }
+
 function money(n){
  return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:2}).format(Number(n||0));
 }
 function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
+function ordinal(n){
+ const s=["th","st","nd","rd"],v=n%100;
+ return n+(s[(v-20)%10]||s[v]||s[0]);
+}
+
 function renderReports(term,session,teacherName,onlyStudentId){
  const opts={...defaultOptional,...(reportSettings.optional_sections||{})};
  const subjects=reportSubjects;
  const students=reportStudents.filter(s=>!onlyStudentId||s.id===onlyStudentId);
- const totals=reportStudents.map(s=>{
-  const rr=reportResults.filter(r=>r.student_id===s.id);
-  return {id:s.id,total:rr.reduce((n,r)=>n+Number(r.total||0),0),count:rr.length};
- });
- const sorted=[...totals].sort((a,b)=>b.total-a.total);
+
+ /* Rank only students who have approved results in this class, term and session. */
+ const ranking=reportStudents.map(student=>{
+  const rr=reportResults.filter(r=>r.student_id===student.id);
+  const total=rr.reduce((n,r)=>n+Number(r.total||0),0);
+  const average=rr.length?total/rr.length:0;
+  return{id:student.id,total,count:rr.length,average};
+ }).filter(x=>x.count>0).sort((a,b)=>b.average-a.average||b.total-a.total);
+
  const all=[];
  students.forEach(student=>{
   const rr=reportResults.filter(r=>r.student_id===student.id);
   const map=new Map(rr.map(r=>[r.subject_id,r]));
-  const valid=subjects.filter(s=>map.has(s.id));
-  if(!valid.length)return;
-  const obtained=valid.reduce((n,s)=>n+Number(map.get(s.id).total||0),0);
-  const possible=valid.length*100,average=obtained/valid.length;
-  const position=sorted.findIndex(x=>x.id===student.id)+1;
+  const taken=subjects.filter(s=>map.has(s.id));
+  if(!taken.length)return;
+
+  const obtained=taken.reduce((n,s)=>n+Number(map.get(s.id).total||0),0);
+  const average=obtained/taken.length;
+  const notTaken=subjects.length-taken.length;
+  const position=ranking.findIndex(x=>x.id===student.id);
+  const rank=position<0?ranking.length:ranking.findIndex(x=>x.average===ranking[position].average&&x.total===ranking[position].total);
+  const positionNumber=rank+1;
   const assessment=reportAssessments[student.id]||{};
+  const teacherComment=assessment.teacher_comment||automaticTeacherComment(average);
+  const headComment=assessment.head_comment||automaticHeadComment(average);
+
   const rows=subjects.map(s=>{
    const r=map.get(s.id);
-   return `<tr><td class="report-left">${escapeHTML(s.name)}</td>
-    <td>${r?Number(r.ca1||0):"-"}</td><td>${r?Number(r.ca2||0):"-"}</td>
-    <td>${r?Number(r.exam||0):"-"}</td><td>${r?Number(r.total||0):"-"}</td>
-    <td>${r?escapeHTML(getGrade(Number(r.total||0))):"-"}</td>
-    <td>${r?escapeHTML(getRemark(Number(r.total||0))):"-"}</td></tr>`;
+   if(!r){
+    return `<tr>
+     <td class="report-left">${escapeHTML(s.name)}</td>
+     <td colspan="6">NOT TAKEN</td>
+    </tr>`;
+   }
+   return `<tr>
+    <td class="report-left">${escapeHTML(s.name)}</td>
+    <td>${Number(r.ca1||0)}</td>
+    <td>${Number(r.ca2||0)}</td>
+    <td>${Number(r.exam||0)}</td>
+    <td>${Number(r.total||0)}</td>
+    <td>${escapeHTML(getGrade(Number(r.total||0)))}</td>
+    <td>${escapeHTML(getRemark(Number(r.total||0)))}</td>
+   </tr>`;
   }).join("");
+
   const comments=[];
   if(opts.show_conduct)comments.push(`<p><b>Conduct:</b> ${escapeHTML(assessment.conduct||"—")}</p>`);
   if(opts.show_punctuality)comments.push(`<p><b>Punctuality:</b> ${escapeHTML(assessment.punctuality||"—")}</p>`);
   if(opts.show_attendance)comments.push(`<p><b>Attendance:</b> ${escapeHTML(assessment.attendance||"—")}</p>`);
-  if(opts.show_teacher_comment)comments.push(`<div class="report-comments"><b>Class Teacher's Comment:</b><br>${escapeHTML(assessment.teacher_comment||"—")}</div>`);
-  if(opts.show_head_comment)comments.push(`<div class="report-comments"><b>Head Teacher's Comment:</b><br>${escapeHTML(assessment.head_comment||"—")}</div>`);
-  if(opts.show_promotion)comments.push(`<p><b>Promotion Status:</b> ${escapeHTML(assessment.promotion_status||"—")}</p>`);
-  if(opts.show_next_term_date)comments.push(`<p><b>Next Term Begins:</b> ${escapeHTML(assessment.next_term_begins||"—")}</p>`);
-  if(opts.show_fees)comments.push(`<p><b>Next Term School Fees:</b> ${money(reportSettings.next_term_school_fees)}</p>`);
+  if(opts.show_teacher_comment)comments.push(
+   `<div class="report-comments"><b>Class Teacher's Comment:</b> ${escapeHTML(teacherComment)}</div>`
+  );
+  if(opts.show_head_comment)comments.push(
+   `<div class="report-comments"><b>Head Teacher's Comment:</b> ${escapeHTML(headComment)}</div>`
+  );
+  if(opts.show_promotion)comments.push(
+   `<p style="font-size:9px;margin:4px 0"><b>Promotion Status:</b> ${escapeHTML(assessment.promotion_status||"—")}</p>`
+  );
+  if(opts.show_next_term_date)comments.push(
+   `<p style="font-size:9px;margin:4px 0"><b>Next Term Begins:</b> ${escapeHTML(assessment.next_term_begins||"—")}</p>`
+  );
+  if(opts.show_fees)comments.push(
+   `<p style="font-size:9px;margin:4px 0"><b>Next Term School Fees:</b> ${money(reportSettings.next_term_school_fees)}</p>`
+  );
+
   const logo=reportSettings.school_logo_url?
    `<img class="report-logo" src="${escapeHTML(reportSettings.school_logo_url)}" alt="School Logo">`:"";
+  const teacherImage=teacherSignatureUrl?
+   `<img class="signature-image" src="${escapeHTML(teacherSignatureUrl)}" alt="Class Teacher Signature">`:"";
+  const examImage=reportSettings.examination_officer_signature_url?
+   `<img class="signature-image" src="${escapeHTML(reportSettings.examination_officer_signature_url)}" alt="Examination Officer Signature">`:"";
+  const headImage=reportSettings.headmaster_signature_url?
+   `<img class="signature-image" src="${escapeHTML(reportSettings.headmaster_signature_url)}" alt="Headmaster Signature">`:"";
+
+  const className=reportClasses.find(c=>c.id===selectedReportClassId)?.name||"";
   const html=`<div class="report-sheet">
-   <div class="report-school">${logo}
-    <h2>${escapeHTML(reportSettings.school_name||"MABWAS")}</h2>
-    <p>${escapeHTML(reportSettings.school_address||"")}</p>
-    <p>${escapeHTML(reportSettings.school_phone||"")}</p>
-    <p><i>${escapeHTML(reportSettings.school_motto||"")}</i></p>
-    <h3>${escapeHTML(reportSettings.report_title||"STUDENT REPORT SHEET")}</h3>
+   <div class="report-header">
+    ${logo}
+    <div class="report-school-info">
+     <h2>${escapeHTML(reportSettings.school_name||"MABWAS")}</h2>
+     <p>${escapeHTML(reportSettings.school_address||"")}</p>
+     <p>${escapeHTML(reportSettings.school_phone||"")}</p>
+     <p><i>${escapeHTML(reportSettings.school_motto||"")}</i></p>
+    </div>
    </div>
+
+   <h3 class="report-title">${escapeHTML(reportSettings.report_title||"STUDENT REPORT SHEET")}</h3>
+
    <div class="report-meta">
     <p><b>Student Name:</b> ${escapeHTML(student.full_name)}</p>
     <p><b>Registration No:</b> ${escapeHTML(student.registration_number||"Not provided")}</p>
-    <p><b>Class:</b> ${escapeHTML($("reportClass").selectedOptions[0]?.textContent||"")}</p>
+    <p><b>Class:</b> ${escapeHTML(className)}</p>
     <p><b>House:</b> ${escapeHTML(student.house||"Not provided")}</p>
     <p><b>Academic Session:</b> ${escapeHTML(session)}</p>
     <p><b>Term:</b> ${escapeHTML(term)}</p>
    </div>
-   <table><thead><tr><th>Subject</th><th>CA1 /20</th><th>CA2 /20</th><th>Exam /60</th><th>Total /100</th><th>Grade</th><th>Remark</th></tr></thead>
-   <tbody>${rows}</tbody></table>
+
+   <table>
+    <thead>
+     <tr>
+      <th>Subject</th><th>CA1 /20</th><th>CA2 /20</th>
+      <th>Exam /60</th><th>Total /100</th><th>Grade</th><th>Remark</th>
+     </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+   </table>
+
    <div class="report-summary">
-    <div><b>Total Obtained</b><br>${obtained} / ${possible}</div>
+    <div><b>Total Obtained</b><br>${obtained} / ${subjects.length*100}</div>
     <div><b>Average</b><br>${average.toFixed(2)}%</div>
     <div><b>Overall Grade</b><br>${getGrade(average)}</div>
-    <div><b>Class Position</b><br>${position} / ${reportStudents.length}</div>
-    <div><b>Subjects Taken</b><br>${valid.length} / ${subjects.length}</div>
-    <div><b>Passed / Failed</b><br>${valid.filter(s=>Number(map.get(s.id).total)>=40).length} / ${valid.filter(s=>Number(map.get(s.id).total)<40).length}</div>
+    <div><b>Class Position</b><br>${ordinal(positionNumber)} / ${ranking.length}</div>
+    <div><b>Subjects Taken</b><br>${taken.length} / ${subjects.length}</div>
+    <div><b>Not Taken</b><br>${notTaken}</div>
+    <div><b>Passed</b><br>${taken.filter(s=>Number(map.get(s.id).total)>=40).length}</div>
+    <div><b>Failed</b><br>${taken.filter(s=>Number(map.get(s.id).total)<40).length}</div>
    </div>
+
    ${comments.join("")}
+
    <div class="report-signatures">
-    <div><div class="signature-line">${escapeHTML(teacherName)}<br>Class Teacher</div></div>
-    <div><div class="signature-line">${escapeHTML(reportSettings.examination_officer_name||"")}<br>Examination Officer</div></div>
-    <div><div class="signature-line">${escapeHTML(reportSettings.headmaster_name||"")}<br>Headmaster</div></div>
+    <div>${teacherImage}
+     <div class="signature-line">${escapeHTML(teacherName||"Class Teacher")}<br>Class Teacher</div>
+    </div>
+    <div>${examImage}
+     <div class="signature-line">${escapeHTML(reportSettings.examination_officer_name||"Examination Officer")}<br>Examination Officer</div>
+    </div>
+    <div>${headImage}
+     <div class="signature-line">${escapeHTML(reportSettings.headmaster_name||"Headmaster")}<br>Headmaster</div>
+    </div>
    </div>
-   <p style="text-align:center;font-size:11px;margin-top:20px">MABWAS Examination Portal</p>
+   <p class="report-footer">MABWAS Examination Portal</p>
   </div>`;
   all.push(html);
  });
  $("reportOutput").innerHTML=all.length?all.join(""):"No report can be generated for the selected student.";
 }
+
 $("reportStudent").onchange=()=>{
  const id=$("reportStudent").value;
  if(id&&reportResults.length){
-  selectedReportStudentId=id;$("reportAssessmentEditor").hidden=false;
+  selectedReportStudentId=id;
+  $("reportAssessmentEditor").hidden=false;
   loadAssessmentForm(id);
+  renderReports($("reportTerm").value,$("reportSession").value,
+   reportTeacher?.full_name||"Class Teacher",id);
+  $("reportPrintControls").hidden=false;
  }else{
-  selectedReportStudentId=null;$("reportAssessmentEditor").hidden=true;
+  selectedReportStudentId=null;
+  $("reportAssessmentEditor").hidden=true;
+  if(reportResults.length){
+   renderReports($("reportTerm").value,$("reportSession").value,
+    reportTeacher?.full_name||"Class Teacher",null);
+  }
  }
 };
+
 $("saveAssessmentBtn").onclick=async()=>{
- if(!selectedReportStudentId||!selectedReportClassId){showMessage("Select one student first.");return}
+ if(!selectedReportStudentId||!selectedReportClassId){
+  showMessage("Select one student first.");return;
+ }
  const {data:user}=await supabaseClient.auth.getUser();
  const values={
-  student_id:selectedReportStudentId,class_id:selectedReportClassId,
-  term:$("reportTerm").value,session:$("reportSession").value,
+  student_id:selectedReportStudentId,
+  class_id:selectedReportClassId,
+  term:$("reportTerm").value,
+  session:$("reportSession").value,
   conduct:$("assessConduct").value.trim(),
   punctuality:$("assessPunctuality").value.trim(),
   attendance:$("assessAttendance").value.trim(),
@@ -1081,28 +1466,34 @@ $("saveAssessmentBtn").onclick=async()=>{
   head_comment:$("assessHeadComment").value.trim(),
   promotion_status:$("assessPromotion").value.trim(),
   next_term_begins:$("assessNextTerm").value||null,
-  updated_by:user.user.id,updated_at:new Date().toISOString()
+  updated_by:user.user.id,
+  updated_at:new Date().toISOString()
  };
- const {error}=await supabaseClient.from("report_assessments").upsert(values,{onConflict:"student_id,term,session"});
+ const {error}=await supabaseClient.from("report_assessments")
+  .upsert(values,{onConflict:"student_id,term,session"});
  if(error){showMessage("Could not save assessment: "+error.message);return}
  reportAssessments[selectedReportStudentId]=values;
- const cls=reportClasses.find(c=>c.id===selectedReportClassId);
- const teacherName=currentProfile.role==="teacher"?currentProfile.full_name:"Class Teacher";
- renderReports($("reportTerm").value,$("reportSession").value,teacherName,selectedReportStudentId);
+ renderReports($("reportTerm").value,$("reportSession").value,
+  reportTeacher?.full_name||"Class Teacher",selectedReportStudentId);
  showMessage("Student report assessment saved successfully.");
 };
+
 $("printReportsBtn").onclick=()=>window.print();
 
 /* LOGOUT */
 async function logoutUser(){
  const {error}=await supabaseClient.auth.signOut();
  if(error){showMessage(error.message);return}
- currentProfile=null;savedResultsCache=[];selectedStudentClassId=null;selectedResultClassId=null;
- hideAllSections();$("loginBox").hidden=false;$("email").value="";$("password").value="";
+ currentProfile=null;savedResultsCache=[];
+ selectedStudentClassId=null;selectedResultClassId=null;
+ reportStudents=[];reportResults=[];reportAssessments={};
+ hideAllSections();$("loginBox").hidden=false;
+ $("email").value="";$("password").value="";
  showMessage("You have logged out successfully.");
 }
 $("logoutBtn").onclick=logoutUser;
 $("teacherLogoutBtn").onclick=logoutUser;
+
 loadClasses();
 </script>
 </body>
