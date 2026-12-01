@@ -37,8 +37,8 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .preview-image{display:block;max-width:180px;max-height:100px;object-fit:contain;margin:8px auto;border:1px solid #ddd;padding:5px}
 .upload-box{border:1px dashed #999;padding:10px;border-radius:8px;margin:10px 0}
 .report-sheet{background:white;color:#111;text-align:left;border:1px solid #aaa;padding:9mm;margin:15px auto;width:100%;max-width:800px}
-.report-header{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:3px double #075b42;padding:8px 5px 12px;min-height:112px}
-.report-logo{position:absolute;object-fit:contain;background:#fff;max-width:45%;max-height:150px}
+.report-header{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border-bottom:3px double #075b42;padding:8px 5px 12px;min-height:145px;gap:5px}
+.report-logo{position:relative;display:block;object-fit:contain;background:#fff;max-width:45%;max-height:110px;margin:0 auto 4px;left:auto!important;top:auto!important}
 .report-school-info{width:100%;text-align:center;padding:0 12px}
 .report-school-info h2{color:#075b42;margin:2px 0 5px;font-size:25px;line-height:1.15}
 .report-school-info p{margin:3px 0;font-size:13px}
@@ -303,6 +303,8 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 </div>
 <label>School Vacation Date</label><input type="date" id="rsVacationDate">
 <p class="small">This date will appear on every student's report sheet for the whole school. You can change it at any time.</p>
+<label>Next Term Begins</label><input type="date" id="rsNextTermDate">
+<p class="small">This date will be the same on every student report sheet and can be edited later.</p>
 <label>School Motto</label><input id="rsMotto">
 <label>Report Sheet Title</label><input id="rsTitle">
 <label>Next Term School Fees</label><input id="rsFees" type="number" min="0" step="0.01">
@@ -1023,6 +1025,7 @@ async function loadReportSettings(){
  $("rsLogoX").value=data.logo_x??0;
  $("rsLogoY").value=data.logo_y??0;
  $("rsVacationDate").value=data.vacation_date||"";
+ $("rsNextTermDate").value=data.next_term_date||"";
  $("rsMotto").value=data.school_motto||"";
  $("rsTitle").value=data.report_title||"STUDENT REPORT SHEET";
  $("rsFees").value=data.next_term_school_fees??0;
@@ -1089,6 +1092,7 @@ $("saveReportSettingsBtn").onclick=async()=>{
    logo_x:Math.max(-250,Math.min(250,Number($("rsLogoX").value)||0)),
    logo_y:Math.max(-100,Math.min(100,Number($("rsLogoY").value)||0)),
    vacation_date:$("rsVacationDate").value||null,
+   next_term_date:$("rsNextTermDate").value||null,
    school_motto:$("rsMotto").value.trim(),
    report_title:$("rsTitle").value.trim(),
    next_term_school_fees:fees,
@@ -1444,7 +1448,7 @@ function renderReports(term,session,teacherName,onlyStudentId){
    `<p style="font-size:9px;margin:4px 0"><b>Promotion Status:</b> ${escapeHTML(assessment.promotion_status||"—")}</p>`
   );
   if(opts.show_next_term_date)comments.push(
-   `<p style="font-size:9px;margin:4px 0"><b>Next Term Begins:</b> ${escapeHTML(assessment.next_term_begins||"—")}</p>`
+   `<p style="font-size:9px;margin:4px 0"><b>Next Term Begins:</b> ${escapeHTML(reportSettings.next_term_date?new Date(reportSettings.next_term_date+"T00:00:00").toLocaleDateString("en-GB"):"—")}</p>`
   );
   if(opts.show_fees)comments.push(
    `<p style="font-size:9px;margin:4px 0"><b>Next Term School Fees:</b> ${money(reportSettings.next_term_school_fees)}</p>`
@@ -1453,7 +1457,7 @@ function renderReports(term,session,teacherName,onlyStudentId){
   const logo=reportSettings.school_logo_url?
    `<img class="report-logo" src="${escapeHTML(reportSettings.school_logo_url)}" alt="School Logo"
     style="width:${Number(reportSettings.logo_width)||75}px;height:${Number(reportSettings.logo_height)||75}px;
-    left:calc(50% + ${Number(reportSettings.logo_x)||0}px);top:${Number(reportSettings.logo_y)||0}px">`:"";
+    transform:translate(${Number(reportSettings.logo_x)||0}px,${Number(reportSettings.logo_y)||0}px)">`:"";
   const teacherImage=teacherSignatureUrl?
    `<img class="signature-image" src="${escapeHTML(teacherSignatureUrl)}" alt="Class Teacher Signature">`:"";
   const examImage=reportSettings.examination_officer_signature_url?
@@ -1483,7 +1487,7 @@ function renderReports(term,session,teacherName,onlyStudentId){
     <p><b>Academic Session:</b> ${escapeHTML(session)}</p>
     <p><b>Term:</b> ${escapeHTML(term)}</p>
    </div>
-   ${reportSettings.vacation_date?`<p style="font-size:12px;margin:8px 0"><b>School Vacation Date:</b> ${escapeHTML(reportSettings.vacation_date)}</p>`:""}
+   ${reportSettings.vacation_date?`<p style="font-size:11px;margin:5px 0"><b>School Vacation Date:</b> ${escapeHTML(new Date(reportSettings.vacation_date+"T00:00:00").toLocaleDateString("en-GB"))}</p>`:""}
 
    <table>
     <thead>
