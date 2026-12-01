@@ -36,27 +36,28 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .preview-image{display:block;max-width:180px;max-height:100px;object-fit:contain;margin:8px auto;border:1px solid #ddd;padding:5px}
 .upload-box{border:1px dashed #999;padding:10px;border-radius:8px;margin:10px 0}
-.report-sheet{background:white;color:#111;text-align:left;border:1px solid #aaa;padding:6mm;margin:15px auto;width:100%;max-width:800px}
-.report-header{display:flex;align-items:center;gap:14px;text-align:left;border-bottom:3px double #075b42;padding-bottom:7px}
-.report-logo{width:75px;height:75px;object-fit:contain;flex-shrink:0}
-.report-school-info{flex:1;text-align:left}
-.report-school-info h2{color:#075b42;margin:2px 0;font-size:19px}
-.report-school-info p{margin:2px 0;font-size:10px}
-.report-title{text-align:center;font-size:15px;margin:8px 0}
-.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin:8px 0;font-size:10px}
-.report-meta p{margin:2px 0}
-.report-sheet table{width:100%;border-collapse:collapse;margin:7px 0;font-size:9px}
-.report-sheet th,.report-sheet td{border:1px solid #555;padding:4px 3px;text-align:center}
+.report-sheet{background:white;color:#111;text-align:left;border:1px solid #aaa;padding:9mm;margin:15px auto;width:100%;max-width:800px}
+.report-header{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;border-bottom:3px double #075b42;padding:8px 5px 12px;min-height:112px}
+.report-logo{position:absolute;object-fit:contain;background:#fff;max-width:45%;max-height:150px}
+.report-school-info{width:100%;text-align:center;padding:0 12px}
+.report-school-info h2{color:#075b42;margin:2px 0 5px;font-size:25px;line-height:1.15}
+.report-school-info p{margin:3px 0;font-size:13px}
+.report-title{text-align:center;font-size:19px;margin:12px 0}
+.report-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin:12px 0;font-size:13px}
+.report-meta p{margin:3px 0}
+.report-sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px}
+.report-sheet th,.report-sheet td{border:1px solid #555;padding:7px 5px;text-align:center}
 .report-sheet th{background:#e8f5ee}
 .report-sheet .report-left{text-align:left}
-.report-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:7px 0}
-.report-summary div{border:1px solid #aaa;padding:5px;text-align:center;font-size:9px}
-.report-comments{border:1px solid #aaa;padding:5px;margin:5px 0;font-size:9px;line-height:1.25}
-.report-comments p{margin:2px 0}
-.report-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;text-align:center}
-.signature-image{height:35px;max-width:100px;max-height:35px;object-fit:contain;display:block;margin:0 auto 3px}
-.signature-line{border-top:1px solid #222;padding-top:4px;margin-top:3px;font-size:9px;min-height:22px}
-.report-footer{text-align:center;font-size:8px;margin-top:7px}
+.report-sheet .not-taken{background:#f1f1f1;color:#555;font-weight:bold;letter-spacing:.5px}
+.report-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+.report-summary div{border:1px solid #777;padding:8px 4px;text-align:center;font-size:11px;line-height:1.4}
+.report-comments{border:1px solid #aaa;padding:8px;margin:7px 0;font-size:11px;line-height:1.35}
+.report-comments p{margin:3px 0}
+.report-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;text-align:center}
+.signature-image{height:48px;max-width:130px;max-height:48px;object-fit:contain;display:block;margin:0 auto 5px}
+.signature-line{border-top:1px solid #222;padding-top:6px;margin-top:4px;font-size:12px;min-height:25px}
+.report-footer{text-align:center;font-size:9px;margin-top:12px}
 @media(max-width:600px){
  main{margin:10px;padding:12px}
  .grid2,.report-meta{grid-template-columns:1fr}
@@ -65,6 +66,9 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
  .report-sheet{padding:5px}
  .report-sheet table{font-size:7px}
  .report-sheet th,.report-sheet td{padding:3px 1px}
+ .report-school-info h2{font-size:17px}
+ .report-school-info p{font-size:9px}
+ .report-meta{font-size:8px}
 }
 @page{size:A4 portrait;margin:0}
 @media print{
@@ -72,16 +76,26 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
  header,main>h2,main>p,#loginBox,#resetBox,#message,#adminDashboard,#teacherDashboard,
  #teachersSection,#studentsSection,#resultsSection,#savedResultsSection,#approveResultsSection,
  #classesSection,#subjectsSection,#reportSettingsSection,#reportControls,#reportAssessmentEditor,
- #reportPrintControls,.no-print{display:none!important}
+ #reportPrintControls,.no-print,#reportsSection>h2{display:none!important}
  main{max-width:none;width:100%;margin:0;padding:0;box-shadow:none;border-radius:0}
  #reportsSection{display:block!important}
  #reportOutput{display:block!important}
  .report-sheet{
   width:210mm;height:297mm;max-width:none;max-height:297mm;
-  overflow:hidden;border:0;margin:0;padding:6mm;
+  overflow:hidden;border:0;margin:0;padding:9mm;
   page-break-after:always;break-after:page;
  }
  .report-sheet:last-child{page-break-after:auto;break-after:auto}
+ .report-header{min-height:35mm}
+ .report-school-info h2{font-size:24pt}
+ .report-school-info p{font-size:11pt}
+ .report-title{font-size:16pt}
+ .report-meta{font-size:10pt}
+ .report-sheet table{font-size:9pt}
+ .report-sheet th,.report-sheet td{padding:5px 4px}
+ .report-summary div{font-size:9pt;padding:7px 3px}
+ .report-comments{font-size:9pt}
+ .signature-line{font-size:10pt}
 }
 </style>
 </head>
@@ -279,6 +293,16 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <label>School Address</label><input id="rsSchoolAddress">
 <label>School Phone Number</label><input id="rsSchoolPhone">
 <label>School Logo Image URL (optional)</label><input id="rsLogo" placeholder="Paste a public image URL">
+<img id="rsLogoPreview" class="preview-image" hidden alt="School logo preview">
+<p class="small">Logo size and position can be adjusted below.</p>
+<div class="grid2">
+ <div><label>Logo Width (px)</label><input type="number" id="rsLogoWidth" min="30" max="300"></div>
+ <div><label>Logo Height (px)</label><input type="number" id="rsLogoHeight" min="30" max="300"></div>
+ <div><label>Logo Horizontal Position (px)</label><input type="number" id="rsLogoX" min="-250" max="250"></div>
+ <div><label>Logo Vertical Position (px)</label><input type="number" id="rsLogoY" min="-100" max="100"></div>
+</div>
+<label>School Vacation Date</label><input type="date" id="rsVacationDate">
+<p class="small">This date will appear on every student's report sheet for the whole school. You can change it at any time.</p>
 <label>School Motto</label><input id="rsMotto">
 <label>Report Sheet Title</label><input id="rsTitle">
 <label>Next Term School Fees</label><input id="rsFees" type="number" min="0" step="0.01">
@@ -339,6 +363,15 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="loadReportBtn">Load Report Sheet(s)</button>
 <button id="backFromReportsBtn" class="secondary">Back to Dashboard</button>
 
+<div class="section" id="adminClassSignatureBox" hidden>
+ <h3>Upload Class Teacher Signature</h3>
+ <p class="small">Administrator can upload or replace the signature for the selected class. It will appear on every report sheet for that class.</p>
+ <input type="file" id="adminClassSignatureFile" accept="image/*">
+ <img id="adminClassSignaturePreview" class="preview-image" hidden alt="Class teacher signature preview">
+ <p id="adminClassSignatureStatus" class="small">Select a class first.</p>
+ <button id="saveAdminClassSignatureBtn">Save Class Teacher Signature</button>
+</div>
+
 <div class="section" id="teacherSignatureBox" hidden>
 <h3>Class Teacher Signature</h3>
 <p class="small">Upload your signature image. It will appear on reports for your assigned class.</p>
@@ -381,6 +414,7 @@ let currentProfile=null,savedResultsCache=[],selectedStudentClassId=null,selecte
 let reportSettings=null,reportStudents=[],reportResults=[],reportAssessments={},reportSubjects=[],reportClasses=[];
 let selectedReportClassId=null,selectedReportStudentId=null,reportTeacher=null;
 let teacherSignatureUrl=null,headmasterSignatureUrl=null,examOfficerSignatureUrl=null;
+let adminClassSignatureUrl=null;
 
 const sectionIds=[
 "loginBox","resetBox","adminDashboard","teacherDashboard","teachersSection",
@@ -933,6 +967,11 @@ function showImagePreview(file,inputId,imageId,statusId){
  status.textContent="Image selected. Preview shown above.";
 }
 
+$("rsLogo").oninput=()=>{
+ const url=$("rsLogo").value.trim(),img=$("rsLogoPreview");
+ if(url){img.src=url;img.hidden=false;}else{img.hidden=true;img.removeAttribute("src");}
+};
+
 $("headmasterSignatureFile").onchange=()=>{
  showImagePreview($("headmasterSignatureFile").files[0],"headmasterSignatureFile",
   "headmasterSignaturePreview","headmasterSignatureStatus");
@@ -977,6 +1016,13 @@ async function loadReportSettings(){
  $("rsSchoolAddress").value=data.school_address||"";
  $("rsSchoolPhone").value=data.school_phone||"";
  $("rsLogo").value=data.school_logo_url||"";
+ if(data.school_logo_url){$("rsLogoPreview").src=data.school_logo_url;$("rsLogoPreview").hidden=false;}
+ else{$("rsLogoPreview").hidden=true;$("rsLogoPreview").removeAttribute("src");}
+ $("rsLogoWidth").value=data.logo_width??75;
+ $("rsLogoHeight").value=data.logo_height??75;
+ $("rsLogoX").value=data.logo_x??0;
+ $("rsLogoY").value=data.logo_y??0;
+ $("rsVacationDate").value=data.vacation_date||"";
  $("rsMotto").value=data.school_motto||"";
  $("rsTitle").value=data.report_title||"STUDENT REPORT SHEET";
  $("rsFees").value=data.next_term_school_fees??0;
@@ -1038,6 +1084,11 @@ $("saveReportSettingsBtn").onclick=async()=>{
    school_address:$("rsSchoolAddress").value.trim(),
    school_phone:$("rsSchoolPhone").value.trim(),
    school_logo_url:$("rsLogo").value.trim(),
+   logo_width:Math.max(30,Math.min(300,Number($("rsLogoWidth").value)||75)),
+   logo_height:Math.max(30,Math.min(300,Number($("rsLogoHeight").value)||75)),
+   logo_x:Math.max(-250,Math.min(250,Number($("rsLogoX").value)||0)),
+   logo_y:Math.max(-100,Math.min(100,Number($("rsLogoY").value)||0)),
+   vacation_date:$("rsVacationDate").value||null,
    school_motto:$("rsMotto").value.trim(),
    report_title:$("rsTitle").value.trim(),
    next_term_school_fees:fees,
@@ -1159,7 +1210,10 @@ async function refreshReportStudentList(){
  showMessage((students||[]).length+" student(s) have approved results for this selection.");
 }
 
-$("reportClass").onchange=refreshReportStudentList;
+$("reportClass").onchange=async()=>{
+ await refreshReportStudentList();
+ if(currentProfile?.role==="admin")await loadAdminClassSignature();
+};
 $("reportTerm").onchange=refreshReportStudentList;
 $("reportSession").onchange=refreshReportStudentList;
 
@@ -1222,6 +1276,45 @@ $("loadReportBtn").onclick=async()=>{
  }catch(e){showMessage("Report generation error: "+e.message)}
 };
 
+/* ADMIN CLASS TEACHER SIGNATURE */
+async function loadAdminClassSignature(){
+ const classId=$("reportClass").value;
+ adminClassSignatureUrl=null;
+ if(!classId){
+  $("adminClassSignaturePreview").hidden=true;
+  $("adminClassSignatureStatus").textContent="Select a class first.";
+  return;
+ }
+ const {data,error}=await supabaseClient.from("teachers")
+  .select("signature_url").eq("class_id",classId).limit(1).maybeSingle();
+ if(error){showMessage("Could not load class teacher signature: "+error.message);return}
+ adminClassSignatureUrl=data?.signature_url||null;
+ setSavedImage(adminClassSignatureUrl,"adminClassSignaturePreview",
+  "adminClassSignatureStatus","Class Teacher signature");
+}
+$("adminClassSignatureFile").onchange=()=>{
+ showImagePreview($("adminClassSignatureFile").files[0],"adminClassSignatureFile",
+  "adminClassSignaturePreview","adminClassSignatureStatus");
+};
+$("saveAdminClassSignatureBtn").onclick=async()=>{
+ if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ const classId=$("reportClass").value,file=$("adminClassSignatureFile").files[0];
+ if(!classId){showMessage("Select a class first.");return}
+ if(!file){showMessage("Please select a signature image first.");return}
+ const b=$("saveAdminClassSignatureBtn");b.disabled=true;b.textContent="Uploading...";
+ try{
+  const url=await uploadSignature(file,"class-teachers/"+classId);
+  const {error}=await supabaseClient.rpc("admin_save_class_teacher_signature",{
+   p_class_id:classId,p_signature_url:url
+  });
+  if(error)throw error;
+  adminClassSignatureUrl=url;teacherSignatureUrl=url;
+  setSavedImage(url,"adminClassSignaturePreview","adminClassSignatureStatus","Class Teacher signature");
+  showMessage("Class Teacher signature saved successfully for this class.");
+ }catch(e){showMessage("Could not save class teacher signature: "+e.message)}
+ finally{b.disabled=false;b.textContent="Save Class Teacher Signature"}
+};
+
 /* TEACHER SIGNATURE UPLOAD */
 $("saveTeacherSignatureBtn").onclick=async()=>{
  if(currentProfile?.role!=="teacher"){
@@ -1261,7 +1354,7 @@ function automaticHeadComment(avg){
 function studentAverage(studentId){
  const rr=reportResults.filter(r=>r.student_id===studentId);
  if(!rr.length)return 0;
- return rr.reduce((n,r)=>n+Number(r.total||0),0)/rr.length;
+ return rr.reduce((n,r)=>n+Number(r.total||0),0)/10;
 }
 function loadAssessmentForm(studentId){
  const a=reportAssessments[studentId]||{};
@@ -1297,7 +1390,7 @@ function renderReports(term,session,teacherName,onlyStudentId){
  const ranking=reportStudents.map(student=>{
   const rr=reportResults.filter(r=>r.student_id===student.id);
   const total=rr.reduce((n,r)=>n+Number(r.total||0),0);
-  const average=rr.length?total/rr.length:0;
+  const average=total/10;
   return{id:student.id,total,count:rr.length,average};
  }).filter(x=>x.count>0).sort((a,b)=>b.average-a.average||b.total-a.total);
 
@@ -1309,10 +1402,10 @@ function renderReports(term,session,teacherName,onlyStudentId){
   if(!taken.length)return;
 
   const obtained=taken.reduce((n,s)=>n+Number(map.get(s.id).total||0),0);
-  const average=obtained/taken.length;
+  const average=obtained/10;
   const notTaken=subjects.length-taken.length;
   const position=ranking.findIndex(x=>x.id===student.id);
-  const rank=position<0?ranking.length:ranking.findIndex(x=>x.average===ranking[position].average&&x.total===ranking[position].total);
+  const rank=position<0?ranking.length:ranking.findIndex(x=>x.average===ranking[position].average);
   const positionNumber=rank+1;
   const assessment=reportAssessments[student.id]||{};
   const teacherComment=assessment.teacher_comment||automaticTeacherComment(average);
@@ -1358,7 +1451,9 @@ function renderReports(term,session,teacherName,onlyStudentId){
   );
 
   const logo=reportSettings.school_logo_url?
-   `<img class="report-logo" src="${escapeHTML(reportSettings.school_logo_url)}" alt="School Logo">`:"";
+   `<img class="report-logo" src="${escapeHTML(reportSettings.school_logo_url)}" alt="School Logo"
+    style="width:${Number(reportSettings.logo_width)||75}px;height:${Number(reportSettings.logo_height)||75}px;
+    left:calc(50% + ${Number(reportSettings.logo_x)||0}px);top:${Number(reportSettings.logo_y)||0}px">`:"";
   const teacherImage=teacherSignatureUrl?
    `<img class="signature-image" src="${escapeHTML(teacherSignatureUrl)}" alt="Class Teacher Signature">`:"";
   const examImage=reportSettings.examination_officer_signature_url?
@@ -1388,6 +1483,7 @@ function renderReports(term,session,teacherName,onlyStudentId){
     <p><b>Academic Session:</b> ${escapeHTML(session)}</p>
     <p><b>Term:</b> ${escapeHTML(term)}</p>
    </div>
+   ${reportSettings.vacation_date?`<p style="font-size:12px;margin:8px 0"><b>School Vacation Date:</b> ${escapeHTML(reportSettings.vacation_date)}</p>`:""}
 
    <table>
     <thead>
@@ -1400,27 +1496,24 @@ function renderReports(term,session,teacherName,onlyStudentId){
    </table>
 
    <div class="report-summary">
-    <div><b>Total Obtained</b><br>${obtained} / ${subjects.length*100}</div>
+    <div><b>Total Obtained</b><br>${obtained} / 1000</div>
     <div><b>Average</b><br>${average.toFixed(2)}%</div>
     <div><b>Overall Grade</b><br>${getGrade(average)}</div>
     <div><b>Class Position</b><br>${ordinal(positionNumber)} / ${ranking.length}</div>
-    <div><b>Subjects Taken</b><br>${taken.length} / ${subjects.length}</div>
-    <div><b>Not Taken</b><br>${notTaken}</div>
-    <div><b>Passed</b><br>${taken.filter(s=>Number(map.get(s.id).total)>=40).length}</div>
-    <div><b>Failed</b><br>${taken.filter(s=>Number(map.get(s.id).total)<40).length}</div>
+    <div><b>Subjects Taken</b><br>${taken.length} / 10</div>
    </div>
 
    ${comments.join("")}
 
    <div class="report-signatures">
     <div>${teacherImage}
-     <div class="signature-line">${escapeHTML(teacherName||"Class Teacher")}<br>Class Teacher</div>
+     <div class="signature-line">Class Teacher</div>
     </div>
     <div>${examImage}
-     <div class="signature-line">${escapeHTML(reportSettings.examination_officer_name||"Examination Officer")}<br>Examination Officer</div>
+     <div class="signature-line">Examination Officer</div>
     </div>
     <div>${headImage}
-     <div class="signature-line">${escapeHTML(reportSettings.headmaster_name||"Headmaster")}<br>Headmaster</div>
+     <div class="signature-line">Headmaster</div>
     </div>
    </div>
    <p class="report-footer">MABWAS Examination Portal</p>
