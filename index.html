@@ -37,6 +37,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 </style>
 </head>
 <body>
+
 <header>
 <h1>MABWAS</h1>
 <h2>EXAMINATION PORTAL</h2>
@@ -75,7 +76,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="manageClassesBtn">Manage Classes</button>
 <button id="manageSubjectsBtn">Manage Subjects</button>
 <button>Enter Results</button>
-<button>Approve Results</button>
+<button id="approveResultsBtn">Approve Results</button>
 <button id="adminViewResultsBtn">View Saved Results</button>
 <button>Generate Report Sheets</button>
 <button id="logoutBtn">Logout</button>
@@ -210,6 +211,45 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="backFromSavedResultsBtn">Back to Dashboard</button>
 </div>
 
+<!-- APPROVE RESULTS -->
+<div id="approveResultsSection" hidden>
+<h2>Approve Students' Results</h2>
+
+<div class="info">
+<p>Administrator / Examination Officer</p>
+<p>Review results entered by teachers and approve them.</p>
+</div>
+
+<label for="approvalClass">Class</label>
+<select id="approvalClass">
+<option value="">All Classes</option>
+</select>
+
+<label for="approvalTerm">Term</label>
+<select id="approvalTerm">
+<option value="">All Terms</option>
+</select>
+
+<label for="approvalSession">Academic Session</label>
+<select id="approvalSession">
+<option value="">All Sessions</option>
+</select>
+
+<label for="approvalStatus">Approval Status</label>
+<select id="approvalStatus">
+<option value="">All Results</option>
+<option value="false">Pending Approval</option>
+<option value="true">Approved</option>
+</select>
+
+<button id="refreshApprovalBtn" class="secondary">Refresh Results</button>
+
+<p id="approvalCount"></p>
+<div id="approvalList"></div>
+
+<button id="backFromApprovalBtn">Back to Dashboard</button>
+</div>
+
 <!-- MANAGE TEACHERS -->
 <div id="teachersSection" hidden>
 <h2>Manage Teachers</h2>
@@ -221,6 +261,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <button id="createTeacherBtn">Create Teacher Account</button>
 <button id="backToDashboard" class="secondary">Back to Dashboard</button>
 </div>
+
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -234,7 +275,8 @@ let currentProfile=null,currentSession=null,savedResultsCache=[],selectedStudent
 
 const sectionIds=[
 "loginBox","resetBox","adminDashboard","teacherDashboard","teachersSection",
-"studentsSection","resultsSection","savedResultsSection","classesSection","subjectsSection"
+"studentsSection","resultsSection","savedResultsSection","approveResultsSection",
+"classesSection","subjectsSection"
 ];
 
 function hideAllSections(){sectionIds.forEach(id=>$(id).hidden=true)}
@@ -276,6 +318,7 @@ $("loginBtn").onclick=async()=>{
  const {error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error)showMessage("Login failed: "+error.message);else await showDashboard();
 };
+
 $("forgotBtn").onclick=async()=>{
  const email=$("email").value.trim();
  if(!email||!email.includes("@")){showMessage("Enter the administrator email first.");return}
@@ -284,6 +327,7 @@ $("forgotBtn").onclick=async()=>{
  });
  showMessage(error?error.message:"Password reset link sent to your email.");
 };
+
 $("savePassword").onclick=async()=>{
  const password=$("newPassword").value,confirm=$("confirmPassword").value;
  if(password.length<6){showMessage("Password must be at least 6 characters.");return}
@@ -293,11 +337,14 @@ $("savePassword").onclick=async()=>{
  showMessage("Password changed successfully.");await supabaseClient.auth.signOut();
  hideAllSections();$("loginBox").hidden=false;
 };
+
 async function checkRecovery(){
  const {data}=await supabaseClient.auth.getSession();
  if(data.session&&window.location.hash.includes("type=recovery"))showReset();
 }
-supabaseClient.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY")showReset()});
+supabaseClient.auth.onAuthStateChange(event=>{
+ if(event==="PASSWORD_RECOVERY")showReset()
+});
 checkRecovery();
 
 /* LOAD ACTIVE CLASSES FOR TEACHER CREATION */
@@ -305,9 +352,15 @@ async function loadClasses(){
  const select=$("teacherClass");
  const {data,error}=await supabaseClient.from("classes")
   .select("id,name").eq("is_active",true).order("name");
- if(error){select.innerHTML='<option value="">Unable to load classes</option>';showMessage("Could not load classes: "+error.message);return}
+ if(error){
+  select.innerHTML='<option value="">Unable to load classes</option>';
+  showMessage("Could not load classes: "+error.message);return;
+ }
  select.innerHTML='<option value="">Select Class</option>';
- (data||[]).forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;select.appendChild(o)});
+ (data||[]).forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c.id;o.textContent=c.name;select.appendChild(o);
+ });
 }
 loadClasses();
 
@@ -315,13 +368,15 @@ loadClasses();
 $("manageTeachersBtn").onclick=async()=>{
  hideAllSections();$("teachersSection").hidden=false;await loadClasses();
 };
+
 async function getFunctionErrorDetails(error){
  if(error&&error.context){
   try{
    const response=typeof error.context.clone==="function"?error.context.clone():error.context;
    if(typeof response.json==="function"){
     const result=await response.json();
-    if(result.failed_stage||result.error)return(result.failed_stage?result.failed_stage+": ":"")+(result.error||JSON.stringify(result));
+    if(result.failed_stage||result.error)
+     return(result.failed_stage?result.failed_stage+": ":"")+(result.error||JSON.stringify(result));
     return JSON.stringify(result);
    }
    if(typeof response.text==="function")return await response.text();
@@ -329,33 +384,56 @@ async function getFunctionErrorDetails(error){
  }
  return error?.message||"Unknown error";
 }
+
 $("createTeacherBtn").onclick=async()=>{
  const full_name=$("teacherFullName").value.trim();
  const username=$("teacherUsername").value.trim().toLowerCase();
  const password=$("teacherPassword").value;
  const class_id=$("teacherClass").value;
- if(!full_name||!username||!password||!class_id){showMessage("Please complete all teacher details.");return}
- if(password.length<8){showMessage("Password must be at least 8 characters.");return}
- const btn=$("createTeacherBtn");btn.disabled=true;btn.textContent="Creating account...";
+
+ if(!full_name||!username||!password||!class_id){
+  showMessage("Please complete all teacher details.");return;
+ }
+ if(password.length<8){
+  showMessage("Password must be at least 8 characters.");return;
+ }
+
+ const btn=$("createTeacherBtn");
+ btn.disabled=true;btn.textContent="Creating account...";
+
  try{
   const {data,error}=await supabaseClient.functions.invoke("create-teacher-",{
    body:{full_name,username,password,class_id}
   });
-  if(error){showMessage("Teacher creation error: "+await getFunctionErrorDetails(error));return}
-  if(!data||!data.success){showMessage(data?.error||"Teacher account creation failed.");return}
-  showMessage("Teacher account created successfully. Username: "+data.username);
-  $("teacherFullName").value="";$("teacherUsername").value="";
-  $("teacherPassword").value="";$("teacherClass").value="";
- }catch(e){showMessage("Unexpected error: "+e.message)}
- finally{btn.disabled=false;btn.textContent="Create Teacher Account"}
-};
-$("backToDashboard").onclick=()=>{hideAllSections();$("adminDashboard").hidden=false};
 
-/* ===================================
-   ADMIN: MANAGE CLASSES
-=================================== */
+  if(error){
+   showMessage("Teacher creation error: "+await getFunctionErrorDetails(error));return;
+  }
+  if(!data||!data.success){
+   showMessage(data?.error||"Teacher account creation failed.");return;
+  }
+
+  showMessage("Teacher account created successfully. Username: "+data.username);
+  $("teacherFullName").value="";
+  $("teacherUsername").value="";
+  $("teacherPassword").value="";
+  $("teacherClass").value="";
+ }catch(e){
+  showMessage("Unexpected error: "+e.message);
+ }finally{
+  btn.disabled=false;btn.textContent="Create Teacher Account";
+ }
+};
+
+$("backToDashboard").onclick=()=>{
+ hideAllSections();$("adminDashboard").hidden=false;
+};
+
+/* ADMIN: MANAGE CLASSES */
 $("manageClassesBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  hideAllSections();$("classesSection").hidden=false;
  resetClassForm();await loadManagedClasses();
 };
@@ -364,8 +442,10 @@ async function loadManagedClasses(){
  const list=$("classesList");list.textContent="Loading classes...";
  const {data,error}=await supabaseClient.from("classes")
   .select("id,name,is_active").order("name");
+
  if(error){list.textContent="Could not load classes: "+error.message;return}
  if(!data?.length){list.innerHTML="<p>No classes found.</p>";return}
+
  list.innerHTML="";
  data.forEach(c=>{
   const card=document.createElement("div");card.className="manage-card";
@@ -373,12 +453,15 @@ async function loadManagedClasses(){
   const status=document.createElement("p");
   status.className=c.is_active?"status-active":"status-inactive";
   status.textContent=c.is_active?"Active Class":"Inactive Class";
-  const edit=document.createElement("button");edit.textContent="Edit Class";
-  edit.onclick=()=>editClass(c);
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit Class";edit.onclick=()=>editClass(c);
+
   const toggle=document.createElement("button");
   toggle.className=c.is_active?"danger":"success";
   toggle.textContent=c.is_active?"Deactivate Class":"Reactivate Class";
   toggle.onclick=()=>changeClassStatus(c);
+
   card.append(title,status,edit,toggle);list.appendChild(card);
  });
 }
@@ -389,6 +472,7 @@ function resetClassForm(){
  $("saveClassBtn").textContent="Save Class";
  $("cancelClassEditBtn").hidden=true;
 }
+
 function editClass(c){
  $("editClassId").value=c.id;$("className").value=c.name;
  $("classFormTitle").textContent="Edit Class";
@@ -399,40 +483,53 @@ function editClass(c){
 $("cancelClassEditBtn").onclick=resetClassForm;
 
 $("saveClassBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  const id=$("editClassId").value,name=$("className").value.trim();
  if(!name){showMessage("Please enter a class name.");return}
+
  const btn=$("saveClassBtn");btn.disabled=true;
  try{
   let response;
   if(id)response=await supabaseClient.from("classes").update({name}).eq("id",id).select().single();
   else response=await supabaseClient.from("classes").insert({name,is_active:true}).select().single();
+
   if(response.error)throw response.error;
   showMessage(id?"Class updated successfully.":"New class added successfully.");
   resetClassForm();await loadManagedClasses();await loadClasses();
- }catch(e){showMessage("Class error: "+e.message)}
- finally{btn.disabled=false;btn.textContent="Save Class"}
+ }catch(e){
+  showMessage("Class error: "+e.message);
+ }finally{
+  btn.disabled=false;btn.textContent="Save Class";
+ }
 };
 
 async function changeClassStatus(c){
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  const active=!c.is_active;
  const action=active?"reactivate":"deactivate";
  if(!confirm("Are you sure you want to "+action+" "+c.name+"?"))return;
+
  const {error}=await supabaseClient.from("classes")
   .update({is_active:active}).eq("id",c.id);
+
  if(error){showMessage("Could not update class: "+error.message);return}
  showMessage(active?"Class reactivated successfully.":"Class deactivated. Existing student records and results are retained.");
  await loadManagedClasses();await loadClasses();
 }
 $("refreshClassesBtn").onclick=loadManagedClasses;
-$("backFromClassesBtn").onclick=()=>{hideAllSections();$("adminDashboard").hidden=false};
+$("backFromClassesBtn").onclick=()=>{
+ hideAllSections();$("adminDashboard").hidden=false;
+};
 
-/* ===================================
-   ADMIN: MANAGE SUBJECTS
-=================================== */
+/* ADMIN: MANAGE SUBJECTS */
 $("manageSubjectsBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  hideAllSections();$("subjectsSection").hidden=false;
  resetSubjectForm();await loadManagedSubjects();
 };
@@ -441,8 +538,10 @@ async function loadManagedSubjects(){
  const list=$("subjectsList");list.textContent="Loading subjects...";
  const {data,error}=await supabaseClient.from("subjects")
   .select("id,name,is_active").order("name");
+
  if(error){list.textContent="Could not load subjects: "+error.message;return}
  if(!data?.length){list.innerHTML="<p>No subjects found.</p>";return}
+
  list.innerHTML="";
  data.forEach(s=>{
   const card=document.createElement("div");card.className="manage-card";
@@ -450,12 +549,15 @@ async function loadManagedSubjects(){
   const status=document.createElement("p");
   status.className=s.is_active?"status-active":"status-inactive";
   status.textContent=s.is_active?"Active Subject":"Inactive Subject";
-  const edit=document.createElement("button");edit.textContent="Edit Subject";
-  edit.onclick=()=>editSubject(s);
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit Subject";edit.onclick=()=>editSubject(s);
+
   const toggle=document.createElement("button");
   toggle.className=s.is_active?"danger":"success";
   toggle.textContent=s.is_active?"Deactivate Subject":"Reactivate Subject";
   toggle.onclick=()=>changeSubjectStatus(s);
+
   card.append(title,status,edit,toggle);list.appendChild(card);
  });
 }
@@ -466,6 +568,7 @@ function resetSubjectForm(){
  $("saveSubjectBtn").textContent="Save Subject";
  $("cancelSubjectEditBtn").hidden=true;
 }
+
 function editSubject(s){
  $("editSubjectId").value=s.id;$("subjectName").value=s.name;
  $("subjectFormTitle").textContent="Edit Subject";
@@ -476,74 +579,108 @@ function editSubject(s){
 $("cancelSubjectEditBtn").onclick=resetSubjectForm;
 
 $("saveSubjectBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  const id=$("editSubjectId").value,name=$("subjectName").value.trim();
  if(!name){showMessage("Please enter a subject name.");return}
+
  const btn=$("saveSubjectBtn");btn.disabled=true;
  try{
   let response;
   if(id)response=await supabaseClient.from("subjects").update({name}).eq("id",id).select().single();
   else response=await supabaseClient.from("subjects").insert({name,is_active:true}).select().single();
+
   if(response.error)throw response.error;
   showMessage(id?"Subject updated successfully.":"New subject added successfully.");
   resetSubjectForm();await loadManagedSubjects();
- }catch(e){showMessage("Subject error: "+e.message)}
- finally{btn.disabled=false;btn.textContent="Save Subject"}
+ }catch(e){
+  showMessage("Subject error: "+e.message);
+ }finally{
+  btn.disabled=false;btn.textContent="Save Subject";
+ }
 };
 
 async function changeSubjectStatus(s){
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  const active=!s.is_active;
  const action=active?"reactivate":"deactivate";
  if(!confirm("Are you sure you want to "+action+" "+s.name+"?"))return;
+
  const {error}=await supabaseClient.from("subjects")
   .update({is_active:active}).eq("id",s.id);
+
  if(error){showMessage("Could not update subject: "+error.message);return}
  showMessage(active?"Subject reactivated successfully.":"Subject deactivated. Previous results are retained.");
  await loadManagedSubjects();
 }
 $("refreshSubjectsBtn").onclick=loadManagedSubjects;
-$("backFromSubjectsBtn").onclick=()=>{hideAllSections();$("adminDashboard").hidden=false};
+$("backFromSubjectsBtn").onclick=()=>{
+ hideAllSections();$("adminDashboard").hidden=false;
+};
 
-/* ===================================
-   MANAGE STUDENTS - ADMIN AND TEACHER
-=================================== */
+/* MANAGE STUDENTS - ADMIN AND TEACHER */
 function getStudentManagementClassId(){
  if(!currentProfile)return null;
  if(currentProfile.role==="teacher")return currentProfile.class_id||null;
  if(currentProfile.role==="admin")return selectedStudentClassId||null;
  return null;
 }
+
 async function loadAdminStudentClasses(){
  const select=$("adminStudentClass");
  select.innerHTML='<option value="">Loading classes...</option>';
+
  const {data,error}=await supabaseClient.from("classes")
   .select("id,name").eq("is_active",true).order("name");
- if(error){select.innerHTML='<option value="">Could not load classes</option>';showMessage("Could not load classes: "+error.message);return}
+
+ if(error){
+  select.innerHTML='<option value="">Could not load classes</option>';
+  showMessage("Could not load classes: "+error.message);return;
+ }
+
  select.innerHTML='<option value="">Select Class</option>';
- (data||[]).forEach(c=>{const o=document.createElement("option");o.value=c.id;o.textContent=c.name;select.appendChild(o)});
+ (data||[]).forEach(c=>{
+  const o=document.createElement("option");
+  o.value=c.id;o.textContent=c.name;select.appendChild(o);
+ });
 }
+
 $("adminManageStudentsBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  hideAllSections();$("studentsSection").hidden=false;
- $("teacherStudentClassInfo").hidden=true;$("adminStudentClassBox").hidden=false;
+ $("teacherStudentClassInfo").hidden=true;
+ $("adminStudentClassBox").hidden=false;
  $("studentsListTitle").textContent="Students in Selected Class";
  selectedStudentClassId=null;resetStudentForm();
  $("studentsList").innerHTML="<p>Please select a class to view its students.</p>";
  await loadAdminStudentClasses();
 };
+
 $("manageStudentsBtn").onclick=async()=>{
- if(currentProfile?.role!=="teacher"||!currentProfile.class_id){showMessage("Teacher class assignment not found.");return}
+ if(currentProfile?.role!=="teacher"||!currentProfile.class_id){
+  showMessage("Teacher class assignment not found.");return;
+ }
  hideAllSections();$("studentsSection").hidden=false;
- $("teacherStudentClassInfo").hidden=false;$("adminStudentClassBox").hidden=true;
+ $("teacherStudentClassInfo").hidden=false;
+ $("adminStudentClassBox").hidden=true;
  $("studentsClassName").textContent=$("teacherClassName").textContent;
  $("studentsListTitle").textContent="Students in Your Class";
- selectedStudentClassId=currentProfile.class_id;resetStudentForm();await loadStudentsList();
+ selectedStudentClassId=currentProfile.class_id;
+ resetStudentForm();await loadStudentsList();
 };
+
 $("adminStudentClass").onchange=async()=>{
  if(currentProfile?.role!=="admin")return;
- selectedStudentClassId=$("adminStudentClass").value||null;resetStudentForm();
- if(!selectedStudentClassId){$("studentsList").innerHTML="<p>Please select a class.</p>";return}
+ selectedStudentClassId=$("adminStudentClass").value||null;
+ resetStudentForm();
+ if(!selectedStudentClassId){
+  $("studentsList").innerHTML="<p>Please select a class.</p>";return;
+ }
  $("studentsListTitle").textContent="Students in "+$("adminStudentClass").selectedOptions[0].textContent;
  await loadStudentsList();
 };
@@ -551,203 +688,385 @@ $("adminStudentClass").onchange=async()=>{
 async function loadStudentsList(){
  const list=$("studentsList"),classId=getStudentManagementClassId();
  if(!classId){list.innerHTML="<p>Please select a class first.</p>";return}
+
  list.innerHTML="<p>Loading students...</p>";
  const {data,error}=await supabaseClient.from("students")
   .select("id,full_name,registration_number,house,is_active")
   .eq("class_id",classId).order("full_name");
+
  if(error){list.textContent="Could not load students: "+error.message;return}
  if(!data?.length){list.innerHTML="<p>No students registered in this class yet.</p>";return}
+
  list.innerHTML="";
  data.forEach(s=>{
   const card=document.createElement("div");card.className="student-card";
   const name=document.createElement("strong");name.textContent=s.full_name;
   const reg=document.createElement("p");reg.textContent="Registration Number: "+(s.registration_number||"Not provided");
   const house=document.createElement("p");house.textContent="House: "+(s.house||"Not provided");
-  const status=document.createElement("p");status.className=s.is_active?"status-active":"status-inactive";status.textContent=s.is_active?"Active Student":"Inactive Student";
-  const edit=document.createElement("button");edit.textContent="Edit Student";edit.onclick=()=>editStudent(s);
-  const toggle=document.createElement("button");toggle.className=s.is_active?"danger":"success";
-  toggle.textContent=s.is_active?"Deactivate Student":"Reactivate Student";toggle.onclick=()=>changeStudentStatus(s);
+  const status=document.createElement("p");
+  status.className=s.is_active?"status-active":"status-inactive";
+  status.textContent=s.is_active?"Active Student":"Inactive Student";
+
+  const edit=document.createElement("button");
+  edit.textContent="Edit Student";edit.onclick=()=>editStudent(s);
+
+  const toggle=document.createElement("button");
+  toggle.className=s.is_active?"danger":"success";
+  toggle.textContent=s.is_active?"Deactivate Student":"Reactivate Student";
+  toggle.onclick=()=>changeStudentStatus(s);
+
   card.append(name,reg,house,status,edit,toggle);list.appendChild(card);
  });
 }
+
 function resetStudentForm(){
  $("editStudentId").value="";$("studentFullName").value="";
  $("studentRegNo").value="";$("studentHouse").value="";
  $("studentFormTitle").textContent="Register New Student";
- $("saveStudentBtn").textContent="Save Student";$("cancelStudentEditBtn").hidden=true;
+ $("saveStudentBtn").textContent="Save Student";
+ $("cancelStudentEditBtn").hidden=true;
 }
+
 function editStudent(s){
- $("editStudentId").value=s.id;$("studentFullName").value=s.full_name;
- $("studentRegNo").value=s.registration_number||"";$("studentHouse").value=s.house||"";
+ $("editStudentId").value=s.id;
+ $("studentFullName").value=s.full_name;
+ $("studentRegNo").value=s.registration_number||"";
+ $("studentHouse").value=s.house||"";
  $("studentFormTitle").textContent="Edit Student Details";
- $("saveStudentBtn").textContent="Update Student";$("cancelStudentEditBtn").hidden=false;
+ $("saveStudentBtn").textContent="Update Student";
+ $("cancelStudentEditBtn").hidden=false;
  $("studentFullName").scrollIntoView({behavior:"smooth",block:"center"});
 }
 $("cancelStudentEditBtn").onclick=resetStudentForm;
 
 $("saveStudentBtn").onclick=async()=>{
- if(!["admin","teacher"].includes(currentProfile?.role)){showMessage("You do not have permission to manage students.");return}
- const classId=getStudentManagementClassId(),id=$("editStudentId").value;
+ if(!["admin","teacher"].includes(currentProfile?.role)){
+  showMessage("You do not have permission to manage students.");return;
+ }
+
+ const classId=getStudentManagementClassId();
+ const id=$("editStudentId").value;
  const full_name=$("studentFullName").value.trim();
  const registration_number=$("studentRegNo").value.trim();
  const house=$("studentHouse").value.trim();
+
  if(!classId){showMessage("Please select a class first.");return}
  if(!full_name){showMessage("Please enter the student's full name.");return}
- const btn=$("saveStudentBtn");btn.disabled=true;btn.textContent=id?"Updating...":"Saving...";
+
+ const btn=$("saveStudentBtn");
+ btn.disabled=true;btn.textContent=id?"Updating...":"Saving...";
+
  try{
   let response;
   if(id)response=await supabaseClient.from("students").update({
-   full_name,registration_number:registration_number||null,house:house||null
+   full_name,
+   registration_number:registration_number||null,
+   house:house||null
   }).eq("id",id).eq("class_id",classId).select().single();
   else response=await supabaseClient.from("students").insert({
-   full_name,registration_number:registration_number||null,house:house||null,
-   class_id:classId,is_active:true
+   full_name,
+   registration_number:registration_number||null,
+   house:house||null,
+   class_id:classId,
+   is_active:true
   }).select().single();
+
   if(response.error)throw response.error;
+
   showMessage(id?"Student details updated successfully.":"Student registered successfully.");
   resetStudentForm();await loadStudentsList();
- }catch(e){showMessage("Student error: "+e.message)}
- finally{btn.disabled=false;btn.textContent="Save Student"}
+ }catch(e){
+  showMessage("Student error: "+e.message);
+ }finally{
+  btn.disabled=false;btn.textContent="Save Student";
+ }
 };
+
 async function changeStudentStatus(s){
- const classId=getStudentManagementClassId();if(!classId)return;
- const active=!s.is_active,action=active?"reactivate":"deactivate";
+ const classId=getStudentManagementClassId();
+ if(!classId)return;
+
+ const active=!s.is_active;
+ const action=active?"reactivate":"deactivate";
  if(!confirm("Are you sure you want to "+action+" "+s.full_name+"?"))return;
+
  const {data,error}=await supabaseClient.from("students")
   .update({is_active:active}).eq("id",s.id).eq("class_id",classId).select().single();
+
  if(error){showMessage("Could not update student: "+error.message);return}
  if(!data){showMessage("Student status was not changed.");return}
+
  showMessage(active?"Student reactivated successfully.":"Student deactivated successfully. Previous results are retained.");
  await loadStudentsList();
 }
-$("refreshStudentsBtn").onclick=async()=>{await loadStudentsList();showMessage("Student list refreshed.")};
-$("backFromStudentsBtn").onclick=()=>{hideAllSections();$(currentProfile?.role==="admin"?"adminDashboard":"teacherDashboard").hidden=false};
 
-/* ===================================
-   TEACHER RESULTS ENTRY
-=================================== */
+$("refreshStudentsBtn").onclick=async()=>{
+ await loadStudentsList();showMessage("Student list refreshed.");
+};
+$("backFromStudentsBtn").onclick=()=>{
+ hideAllSections();
+ $(currentProfile?.role==="admin"?"adminDashboard":"teacherDashboard").hidden=false;
+};
+
+/* TEACHER RESULTS ENTRY */
 $("openResultsBtn").onclick=async()=>{
- if(currentProfile?.role!=="teacher"||!currentProfile.class_id){showMessage("Teacher class assignment not found.");return}
+ if(currentProfile?.role!=="teacher"||!currentProfile.class_id){
+  showMessage("Teacher class assignment not found.");return;
+ }
  hideAllSections();$("resultsSection").hidden=false;
  $("resultsClassName").textContent=$("teacherClassName").textContent;
- showMessage("Loading result entry details...");await loadResultEntryData();
+ showMessage("Loading result entry details...");
+ await loadResultEntryData();
 };
+
 async function loadResultEntryData(){
- const studentSelect=$("resultStudent"),subjectSelect=$("resultSubject"),termSelect=$("resultTerm"),sessionSelect=$("resultSession");
+ const studentSelect=$("resultStudent");
+ const subjectSelect=$("resultSubject");
+ const termSelect=$("resultTerm");
+ const sessionSelect=$("resultSession");
+
  studentSelect.innerHTML='<option value="">Loading students...</option>';
  subjectSelect.innerHTML='<option value="">Loading subjects...</option>';
  termSelect.innerHTML='<option value="">Loading terms...</option>';
  sessionSelect.innerHTML='<option value="">Loading sessions...</option>';
+
  const classId=currentProfile.class_id;
+
  const [students,subjects,terms,sessions]=await Promise.all([
-  supabaseClient.from("students").select("id,full_name,registration_number").eq("class_id",classId).eq("is_active",true).order("full_name"),
-  supabaseClient.from("subjects").select("id,name").eq("is_active",true).order("name"),
+  supabaseClient.from("students").select("id,full_name,registration_number")
+   .eq("class_id",classId).eq("is_active",true).order("full_name"),
+  supabaseClient.from("subjects").select("id,name")
+   .eq("is_active",true).order("name"),
   supabaseClient.from("terms").select("id,term_number,term_name").order("term_number"),
-  supabaseClient.from("academic_sessions").select("id,session_name,is_current").order("session_name",{ascending:false})
+  supabaseClient.from("academic_sessions").select("id,session_name,is_current")
+   .order("session_name",{ascending:false})
  ]);
- for(const [label,r] of [["Students",students],["Subjects",subjects],["Terms",terms],["Sessions",sessions]]){
+
+ for(const [label,r] of [
+  ["Students",students],["Subjects",subjects],["Terms",terms],["Sessions",sessions]
+ ]){
   if(r.error){showMessage(label+" error: "+r.error.message);return}
  }
- if(!terms.data?.length||!sessions.data?.length){showMessage("Terms or academic sessions are missing.");return}
+
+ if(!terms.data?.length||!sessions.data?.length){
+  showMessage("Terms or academic sessions are missing.");return;
+ }
+
  studentSelect.innerHTML='<option value="">Select Student</option>';
- (students.data||[]).forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.registration_number?s.full_name+" ("+s.registration_number+")":s.full_name;studentSelect.appendChild(o)});
+ (students.data||[]).forEach(s=>{
+  const o=document.createElement("option");
+  o.value=s.id;
+  o.textContent=s.registration_number?s.full_name+" ("+s.registration_number+")":s.full_name;
+  studentSelect.appendChild(o);
+ });
+
  subjectSelect.innerHTML='<option value="">Select Subject</option>';
- (subjects.data||[]).forEach(s=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.name;subjectSelect.appendChild(o)});
+ (subjects.data||[]).forEach(s=>{
+  const o=document.createElement("option");
+  o.value=s.id;o.textContent=s.name;subjectSelect.appendChild(o);
+ });
+
  termSelect.innerHTML='<option value="">Select Term</option>';
- terms.data.forEach(t=>{const o=document.createElement("option");o.value=t.term_name;o.textContent=t.term_name;termSelect.appendChild(o)});
+ terms.data.forEach(t=>{
+  const o=document.createElement("option");
+  o.value=t.term_name;o.textContent=t.term_name;termSelect.appendChild(o);
+ });
+
  sessionSelect.innerHTML='<option value="">Select Academic Session</option>';
- sessions.data.forEach(s=>{const o=document.createElement("option");o.value=s.session_name;o.textContent=s.session_name;sessionSelect.appendChild(o)});
+ sessions.data.forEach(s=>{
+  const o=document.createElement("option");
+  o.value=s.session_name;o.textContent=s.session_name;sessionSelect.appendChild(o);
+ });
+
  const current=sessions.data.find(s=>s.is_current);
  if(current)sessionSelect.value=current.session_name;
- currentSession=current||null;clearMarks();
- showMessage(!students.data?.length?"No active students yet. Register students first.":!subjects.data?.length?"No active subjects are available. Contact Administrator.":"Result entry is ready.");
+ currentSession=current||null;
+ clearMarks();
+
+ showMessage(
+  !students.data?.length?"No active students yet. Register students first.":
+  !subjects.data?.length?"No active subjects are available. Contact Administrator.":
+  "Result entry is ready."
+ );
 }
 
 /* GRADES AND MARKS */
 function getGrade(n){
- if(n>=70)return"A - Excellent";if(n>=60)return"B - Very Good";
- if(n>=50)return"C - Good";if(n>=45)return"D - Pass";
- if(n>=40)return"E - Weak Pass";return"F - Fail";
+ if(n>=70)return"A - Excellent";
+ if(n>=60)return"B - Very Good";
+ if(n>=50)return"C - Good";
+ if(n>=45)return"D - Pass";
+ if(n>=40)return"E - Weak Pass";
+ return"F - Fail";
 }
+
 function calculateTotal(){
  const total=Number($("ca1").value||0)+Number($("ca2").value||0)+Number($("exam").value||0);
- $("totalMarks").textContent=total;$("gradePreview").textContent="Grade: "+getGrade(total);
+ $("totalMarks").textContent=total;
+ $("gradePreview").textContent="Grade: "+getGrade(total);
 }
-["ca1","ca2","exam"].forEach(id=>$(id).addEventListener("input",calculateTotal));
-function clearMarks(){$("ca1").value="";$("ca2").value="";$("exam").value="";$("totalMarks").textContent="0";$("gradePreview").textContent="Grade: -"}
+
+["ca1","ca2","exam"].forEach(id=>{
+ $(id).addEventListener("input",calculateTotal);
+});
+
+function clearMarks(){
+ $("ca1").value="";
+ $("ca2").value="";
+ $("exam").value="";
+ $("totalMarks").textContent="0";
+ $("gradePreview").textContent="Grade: -";
+}
 
 /* SAVE RESULT */
 $("saveResultBtn").onclick=async()=>{
- if(currentProfile?.role!=="teacher"){showMessage("Only teachers can use this section.");return}
- const student_id=$("resultStudent").value,subject_id=$("resultSubject").value;
- const term=$("resultTerm").value,session=$("resultSession").value;
+ if(currentProfile?.role!=="teacher"){
+  showMessage("Only teachers can use this section.");return;
+ }
+
+ const student_id=$("resultStudent").value;
+ const subject_id=$("resultSubject").value;
+ const term=$("resultTerm").value;
+ const session=$("resultSession").value;
  const a=$("ca1").value,b=$("ca2").value,c=$("exam").value;
- if(!student_id||!subject_id||!term||!session||a===""||b===""||c===""){showMessage("Please complete all fields and marks.");return}
+
+ if(!student_id||!subject_id||!term||!session||a===""||b===""||c===""){
+  showMessage("Please complete all fields and marks.");return;
+ }
+
  const ca1=Number(a),ca2=Number(b),exam=Number(c);
- if(!Number.isInteger(ca1)||ca1<0||ca1>20){showMessage("CA 1 must be between 0 and 20.");return}
- if(!Number.isInteger(ca2)||ca2<0||ca2>20){showMessage("CA 2 must be between 0 and 20.");return}
- if(!Number.isInteger(exam)||exam<0||exam>60){showMessage("Examination must be between 0 and 60.");return}
- const btn=$("saveResultBtn");btn.disabled=true;btn.textContent="Saving...";
+
+ if(!Number.isInteger(ca1)||ca1<0||ca1>20){
+  showMessage("CA 1 must be between 0 and 20.");return;
+ }
+ if(!Number.isInteger(ca2)||ca2<0||ca2>20){
+  showMessage("CA 2 must be between 0 and 20.");return;
+ }
+ if(!Number.isInteger(exam)||exam<0||exam>60){
+  showMessage("Examination must be between 0 and 60.");return;
+ }
+
+ const btn=$("saveResultBtn");
+ btn.disabled=true;btn.textContent="Saving...";
+
  try{
   const {data:existing,error:checkError}=await supabaseClient.from("results")
-   .select("id,is_approved").eq("student_id",student_id).eq("subject_id",subject_id)
-   .eq("term",term).eq("session",session).maybeSingle();
+   .select("id,is_approved")
+   .eq("student_id",student_id)
+   .eq("subject_id",subject_id)
+   .eq("term",term)
+   .eq("session",session)
+   .maybeSingle();
+
   if(checkError)throw new Error("Could not check existing result: "+checkError.message);
   if(existing?.is_approved)throw new Error("This result has already been approved. Contact Examination Officer.");
-  const values={student_id,subject_id,term,session,ca1,ca2,exam,class_id:currentProfile.class_id};
+
+  const values={
+   student_id,subject_id,term,session,ca1,ca2,exam,
+   class_id:currentProfile.class_id
+  };
+
   let response;
-  if(existing)response=await supabaseClient.from("results").update(values).eq("id",existing.id).eq("is_approved",false).select().single();
-  else response=await supabaseClient.from("results").insert(values).select().single();
+  if(existing){
+   response=await supabaseClient.from("results").update(values)
+    .eq("id",existing.id).eq("is_approved",false).select().single();
+  }else{
+   response=await supabaseClient.from("results").insert(values).select().single();
+  }
+
   if(response.error)throw response.error;
   if(!response.data)throw new Error("Result was not saved.");
-  const total=ca1+ca2+exam;showMessage("Result saved successfully! Total: "+total+"/100. Grade: "+getGrade(total));clearMarks();
- }catch(e){showMessage("Save error: "+e.message)}
- finally{btn.disabled=false;btn.textContent="Save Result"}
-};
-$("backFromResultsBtn").onclick=()=>{hideAllSections();$("teacherDashboard").hidden=false};
 
-/* ===================================
-   VIEW SAVED RESULTS
-=================================== */
+  const total=ca1+ca2+exam;
+  showMessage("Result saved successfully! Total: "+total+"/100. Grade: "+getGrade(total));
+  clearMarks();
+
+ }catch(e){
+  showMessage("Save error: "+e.message);
+ }finally{
+  btn.disabled=false;btn.textContent="Save Result";
+ }
+};
+
+$("backFromResultsBtn").onclick=()=>{
+ hideAllSections();$("teacherDashboard").hidden=false;
+};
+
+/* VIEW SAVED RESULTS */
 $("adminViewResultsBtn").onclick=async()=>{
- if(currentProfile?.role!=="admin"){showMessage("Administrator access required.");return}
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
  hideAllSections();$("savedResultsSection").hidden=false;
  $("savedResultsRole").textContent="Administrator / Examination Officer";
  $("savedResultsClass").textContent="You can view results from all classes.";
- $("filterClass").disabled=false;await loadSavedResults();
+ $("filterClass").disabled=false;
+ await loadSavedResults();
 };
+
 $("teacherViewResultsBtn").onclick=async()=>{
- if(currentProfile?.role!=="teacher"||!currentProfile.class_id){showMessage("Teacher class assignment not found.");return}
+ if(currentProfile?.role!=="teacher"||!currentProfile.class_id){
+  showMessage("Teacher class assignment not found.");return;
+ }
  hideAllSections();$("savedResultsSection").hidden=false;
  $("savedResultsRole").textContent="Teacher";
  $("savedResultsClass").textContent="Your assigned class: "+$("teacherClassName").textContent;
- $("filterClass").disabled=true;await loadSavedResults();
+ $("filterClass").disabled=true;
+ await loadSavedResults();
 };
 
 async function loadSavedResults(){
- const list=$("savedResultsList");list.innerHTML="<p>Loading saved results...</p>";$("resultCount").textContent="";
+ const list=$("savedResultsList");
+ list.innerHTML="<p>Loading saved results...</p>";
+ $("resultCount").textContent="";
+
  let query=supabaseClient.from("results")
   .select("id,student_id,subject_id,class_id,term,session,ca1,ca2,exam,total,is_approved,created_at")
   .order("created_at",{ascending:false});
- if(currentProfile.role==="teacher")query=query.eq("class_id",currentProfile.class_id);
- const {data:results,error}=await query;
- if(error){list.textContent="Could not load results: "+error.message;showMessage("Results loading error. Check results table SELECT permission.");return}
- savedResultsCache=results||[];
- if(!savedResultsCache.length){
-  list.innerHTML="<p>No saved results were found.</p>";$("filterClass").innerHTML='<option value="">All Classes</option>';
-  $("filterTerm").innerHTML='<option value="">All Terms</option>';$("filterSession").innerHTML='<option value="">All Sessions</option>';
-  $("resultCount").textContent="0 results";showMessage("No saved results found.");return;
+
+ if(currentProfile.role==="teacher"){
+  query=query.eq("class_id",currentProfile.class_id);
  }
+
+ const {data:results,error}=await query;
+
+ if(error){
+  list.textContent="Could not load results: "+error.message;
+  showMessage("Results loading error. Check results table SELECT permission.");
+  return;
+ }
+
+ savedResultsCache=results||[];
+
+ if(!savedResultsCache.length){
+  list.innerHTML="<p>No saved results were found.</p>";
+  $("filterClass").innerHTML='<option value="">All Classes</option>';
+  $("filterTerm").innerHTML='<option value="">All Terms</option>';
+  $("filterSession").innerHTML='<option value="">All Sessions</option>';
+  $("resultCount").textContent="0 results";
+  showMessage("No saved results found.");
+  return;
+ }
+
  const studentIds=[...new Set(savedResultsCache.map(r=>r.student_id))];
  const subjectIds=[...new Set(savedResultsCache.map(r=>r.subject_id))];
  const classIds=[...new Set(savedResultsCache.map(r=>r.class_id).filter(Boolean))];
+
  const [st,su,cl]=await Promise.all([
   supabaseClient.from("students").select("id,full_name,registration_number,house").in("id",studentIds),
   supabaseClient.from("subjects").select("id,name").in("id",subjectIds),
   supabaseClient.from("classes").select("id,name").in("id",classIds)
  ]);
- if(st.error||su.error||cl.error){list.textContent="Could not load related names: "+(st.error||su.error||cl.error).message;return}
- const sm=new Map((st.data||[]).map(x=>[x.id,x])),sum=new Map((su.data||[]).map(x=>[x.id,x])),cm=new Map((cl.data||[]).map(x=>[x.id,x]));
+
+ if(st.error||su.error||cl.error){
+  list.textContent="Could not load related names: "+(st.error||su.error||cl.error).message;
+  return;
+ }
+
+ const sm=new Map((st.data||[]).map(x=>[x.id,x]));
+ const sum=new Map((su.data||[]).map(x=>[x.id,x]));
+ const cm=new Map((cl.data||[]).map(x=>[x.id,x]));
+
  savedResultsCache=savedResultsCache.map(r=>({...r,
   studentName:sm.get(r.student_id)?.full_name||"Unknown Student",
   registrationNumber:sm.get(r.student_id)?.registration_number||"",
@@ -755,60 +1074,324 @@ async function loadSavedResults(){
   subjectName:sum.get(r.subject_id)?.name||"Unknown Subject",
   className:cm.get(r.class_id)?.name||"Unknown Class"
  }));
- populateResultFilters();displaySavedResults();showMessage("Saved results loaded successfully.");
+
+ populateResultFilters();
+ displaySavedResults();
+ showMessage("Saved results loaded successfully.");
 }
+
 function populateResultFilters(){
  const cf=$("filterClass"),tf=$("filterTerm"),sf=$("filterSession");
  const oldC=cf.value,oldT=tf.value,oldS=sf.value;
- const classes=[...new Map(savedResultsCache.map(r=>[r.class_id,{id:r.class_id,name:r.className}])).values()].filter(x=>x.id);
+
+ const classes=[...new Map(
+  savedResultsCache.map(r=>[r.class_id,{id:r.class_id,name:r.className}])
+ ).values()].filter(x=>x.id);
+
  const terms=[...new Set(savedResultsCache.map(r=>r.term).filter(Boolean))];
  const sessions=[...new Set(savedResultsCache.map(r=>r.session).filter(Boolean))];
+
  cf.innerHTML='<option value="">All Classes</option>';
- classes.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name;cf.appendChild(o)});
- tf.innerHTML='<option value="">All Terms</option>';terms.sort().forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;tf.appendChild(o)});
- sf.innerHTML='<option value="">All Sessions</option>';sessions.sort().forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;sf.appendChild(o)});
- if(currentProfile.role==="teacher")cf.value=currentProfile.class_id;else if(classes.some(x=>x.id===oldC))cf.value=oldC;
- if(terms.includes(oldT))tf.value=oldT;if(sessions.includes(oldS))sf.value=oldS;
+ classes.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x.id;o.textContent=x.name;cf.appendChild(o);
+ });
+
+ tf.innerHTML='<option value="">All Terms</option>';
+ terms.sort().forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x;o.textContent=x;tf.appendChild(o);
+ });
+
+ sf.innerHTML='<option value="">All Sessions</option>';
+ sessions.sort().forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x;o.textContent=x;sf.appendChild(o);
+ });
+
+ if(currentProfile.role==="teacher")cf.value=currentProfile.class_id;
+ else if(classes.some(x=>x.id===oldC))cf.value=oldC;
+
+ if(terms.includes(oldT))tf.value=oldT;
+ if(sessions.includes(oldS))sf.value=oldS;
 }
+
 function displaySavedResults(){
- const list=$("savedResultsList"),cv=$("filterClass").value,tv=$("filterTerm").value,sv=$("filterSession").value;
- const filtered=savedResultsCache.filter(r=>(!cv||r.class_id===cv)&&(!tv||r.term===tv)&&(!sv||r.session===sv));
+ const list=$("savedResultsList");
+ const cv=$("filterClass").value;
+ const tv=$("filterTerm").value;
+ const sv=$("filterSession").value;
+
+ const filtered=savedResultsCache.filter(r=>
+  (!cv||r.class_id===cv)&&
+  (!tv||r.term===tv)&&
+  (!sv||r.session===sv)
+ );
+
  $("resultCount").textContent=filtered.length+" result record(s) found.";
- if(!filtered.length){list.innerHTML="<p>No results match the selected filters.</p>";return}
+
+ if(!filtered.length){
+  list.innerHTML="<p>No results match the selected filters.</p>";return;
+ }
+
  list.innerHTML="";
+
  filtered.forEach(r=>{
   const card=document.createElement("div");card.className="result-card";
   const h=document.createElement("strong");h.textContent=r.studentName;
   const reg=document.createElement("p");reg.textContent="Registration Number: "+(r.registrationNumber||"Not provided");
   const house=document.createElement("p");house.textContent="House: "+(r.studentHouse||"Not provided");
-  const details=document.createElement("p");details.textContent="Class: "+r.className+" | Subject: "+r.subjectName;
-  const ts=document.createElement("p");ts.textContent="Term: "+r.term+" | Session: "+r.session;
+  const details=document.createElement("p");
+  details.textContent="Class: "+r.className+" | Subject: "+r.subjectName;
+  const ts=document.createElement("p");
+  ts.textContent="Term: "+r.term+" | Session: "+r.session;
+
   const wrap=document.createElement("div");wrap.className="result-table-wrap";
   const table=document.createElement("table");table.className="result-table";
-  const thead=document.createElement("thead"),hr=document.createElement("tr");
-  ["CA1 /20","CA2 /20","Exam /60","Total /100"].forEach(x=>{const th=document.createElement("th");th.textContent=x;hr.appendChild(th)});
-  thead.appendChild(hr);const tbody=document.createElement("tbody"),row=document.createElement("tr");
-  [r.ca1,r.ca2,r.exam,r.total].forEach(x=>{const td=document.createElement("td");td.textContent=x??0;row.appendChild(td)});
+  const thead=document.createElement("thead");
+  const hr=document.createElement("tr");
+
+  ["CA1 /20","CA2 /20","Exam /60","Total /100"].forEach(x=>{
+   const th=document.createElement("th");th.textContent=x;hr.appendChild(th);
+  });
+
+  thead.appendChild(hr);
+  const tbody=document.createElement("tbody");
+  const row=document.createElement("tr");
+
+  [r.ca1,r.ca2,r.exam,r.total].forEach(x=>{
+   const td=document.createElement("td");td.textContent=x??0;row.appendChild(td);
+  });
+
   tbody.appendChild(row);table.append(thead,tbody);wrap.appendChild(table);
-  const grade=document.createElement("p");grade.textContent="Grade: "+getGrade(Number(r.total||0));
-  const status=document.createElement("p");status.className=r.is_approved?"approved":"pending";status.textContent=r.is_approved?"Approved":"Pending Approval";
-  card.append(h,reg,house,details,ts,wrap,grade,status);list.appendChild(card);
+
+  const grade=document.createElement("p");
+  grade.textContent="Grade: "+getGrade(Number(r.total||0));
+
+  const status=document.createElement("p");
+  status.className=r.is_approved?"approved":"pending";
+  status.textContent=r.is_approved?"Approved":"Pending Approval";
+
+  card.append(h,reg,house,details,ts,wrap,grade,status);
+  list.appendChild(card);
  });
 }
-$("applyResultFiltersBtn").onclick=()=>{displaySavedResults();showMessage("Result filters applied.")};
+
+$("applyResultFiltersBtn").onclick=()=>{
+ displaySavedResults();showMessage("Result filters applied.");
+};
 $("refreshSavedResultsBtn").onclick=loadSavedResults;
-$("backFromSavedResultsBtn").onclick=()=>{hideAllSections();$(currentProfile?.role==="admin"?"adminDashboard":"teacherDashboard").hidden=false};
+$("backFromSavedResultsBtn").onclick=()=>{
+ hideAllSections();
+ $(currentProfile?.role==="admin"?"adminDashboard":"teacherDashboard").hidden=false;
+};
+
+/* ===================================
+   ADMIN: APPROVE RESULTS
+=================================== */
+
+$("approveResultsBtn").onclick=async()=>{
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
+
+ hideAllSections();
+ $("approveResultsSection").hidden=false;
+ showMessage("Loading results for approval...");
+
+ await loadSavedResults();
+
+ if(!savedResultsCache.length){
+  $("approvalList").innerHTML="<p>No saved results found.</p>";
+  $("approvalCount").textContent="0 result records found.";
+  populateApprovalFilters();
+  return;
+ }
+
+ populateApprovalFilters();
+ displayApprovalResults();
+};
+
+function populateApprovalFilters(){
+ const cf=$("approvalClass");
+ const tf=$("approvalTerm");
+ const sf=$("approvalSession");
+
+ const classes=[...new Map(
+  savedResultsCache.map(r=>[
+   r.class_id,
+   {id:r.class_id,name:r.className}
+  ])
+ ).values()].filter(x=>x.id);
+
+ const terms=[...new Set(savedResultsCache.map(r=>r.term).filter(Boolean))];
+ const sessions=[...new Set(savedResultsCache.map(r=>r.session).filter(Boolean))];
+
+ cf.innerHTML='<option value="">All Classes</option>';
+ classes.sort((a,b)=>a.name.localeCompare(b.name)).forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x.id;o.textContent=x.name;cf.appendChild(o);
+ });
+
+ tf.innerHTML='<option value="">All Terms</option>';
+ terms.sort().forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x;o.textContent=x;tf.appendChild(o);
+ });
+
+ sf.innerHTML='<option value="">All Sessions</option>';
+ sessions.sort().forEach(x=>{
+  const o=document.createElement("option");
+  o.value=x;o.textContent=x;sf.appendChild(o);
+ });
+
+ $("approvalStatus").value="";
+}
+
+function displayApprovalResults(){
+ const list=$("approvalList");
+ const classId=$("approvalClass").value;
+ const term=$("approvalTerm").value;
+ const session=$("approvalSession").value;
+ const status=$("approvalStatus").value;
+
+ const filtered=savedResultsCache.filter(r=>
+  (!classId||r.class_id===classId)&&
+  (!term||r.term===term)&&
+  (!session||r.session===session)&&
+  (status===""||String(r.is_approved)===status)
+ );
+
+ $("approvalCount").textContent=filtered.length+" result record(s) found.";
+
+ if(!filtered.length){
+  list.innerHTML="<p>No results found for these filters.</p>";
+  return;
+ }
+
+ list.innerHTML="";
+
+ filtered.forEach(r=>{
+  const card=document.createElement("div");
+  card.className="result-card";
+
+  const name=document.createElement("strong");
+  name.textContent=r.studentName;
+
+  const reg=document.createElement("p");
+  reg.textContent="Registration Number: "+(r.registrationNumber||"Not provided");
+
+  const details=document.createElement("p");
+  details.textContent="Class: "+r.className+" | Subject: "+r.subjectName;
+
+  const period=document.createElement("p");
+  period.textContent="Term: "+r.term+" | Session: "+r.session;
+
+  const marks=document.createElement("p");
+  marks.textContent=
+   "CA1: "+r.ca1+"/20 | CA2: "+r.ca2+
+   "/20 | Exam: "+r.exam+"/60 | Total: "+r.total+"/100";
+
+  const grade=document.createElement("p");
+  grade.textContent="Grade: "+getGrade(Number(r.total||0));
+
+  const statusText=document.createElement("p");
+  statusText.className=r.is_approved?"approved":"pending";
+  statusText.textContent=r.is_approved?"Approved":"Pending Approval";
+
+  const action=document.createElement("button");
+
+  if(r.is_approved){
+   action.textContent="Unlock Result for Correction";
+   action.className="danger";
+  }else{
+   action.textContent="Approve Result";
+   action.className="success";
+  }
+
+  action.onclick=()=>changeResultApproval(r);
+
+  card.append(name,reg,details,period,marks,grade,statusText,action);
+  list.appendChild(card);
+ });
+}
+
+async function changeResultApproval(r){
+ if(currentProfile?.role!=="admin"){
+  showMessage("Administrator access required.");return;
+ }
+
+ const approve=!r.is_approved;
+ const action=approve?"approve":"unlock";
+
+ if(!confirm(
+  "Are you sure you want to "+action+
+  " the result of "+r.studentName+
+  " for "+r.subjectName+"?"
+ ))return;
+
+ showMessage("Processing result...");
+
+ const {data,error}=await supabaseClient.rpc(
+  "manage_result_approval",
+  {
+   p_result_id:r.id,
+   p_approve:approve
+  }
+ );
+
+ if(error){
+  showMessage("Approval error: "+error.message);
+  return;
+ }
+
+ showMessage(
+  approve
+  ?"Result approved successfully."
+  :"Result unlocked successfully. Teacher can now edit it."
+ );
+
+ await loadSavedResults();
+ populateApprovalFilters();
+ displayApprovalResults();
+}
+
+["approvalClass","approvalTerm","approvalSession","approvalStatus"].forEach(id=>{
+ $(id).onchange=displayApprovalResults;
+});
+
+$("refreshApprovalBtn").onclick=async()=>{
+ showMessage("Refreshing approval list...");
+ await loadSavedResults();
+ populateApprovalFilters();
+ displayApprovalResults();
+};
+
+$("backFromApprovalBtn").onclick=()=>{
+ hideAllSections();
+ $("adminDashboard").hidden=false;
+};
 
 /* LOGOUT */
 async function logoutUser(){
  const {error}=await supabaseClient.auth.signOut();
  if(error){showMessage(error.message);return}
- currentProfile=null;currentSession=null;savedResultsCache=[];selectedStudentClassId=null;
- hideAllSections();$("loginBox").hidden=false;$("email").value="";$("password").value="";
+
+ currentProfile=null;
+ currentSession=null;
+ savedResultsCache=[];
+ selectedStudentClassId=null;
+
+ hideAllSections();
+ $("loginBox").hidden=false;
+ $("email").value="";
+ $("password").value="";
  showMessage("You have logged out successfully.");
 }
+
 $("logoutBtn").onclick=logoutUser;
 $("teacherLogoutBtn").onclick=logoutUser;
+
 </script>
 </body>
 </html>
