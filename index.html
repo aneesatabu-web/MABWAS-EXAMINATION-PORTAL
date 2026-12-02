@@ -44,6 +44,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .report-school-info p{margin:3px 0;font-size:13px}
 .report-title{text-align:center;font-size:19px;margin:12px 0}
 .report-meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin:12px 0;font-size:13px}
+.report-meta-column{min-width:0}
 .report-meta p{margin:3px 0}
 .report-sheet table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px}
 .report-sheet th,.report-sheet td{border:1px solid #555;padding:7px 5px;text-align:center}
@@ -60,7 +61,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .report-footer{text-align:center;font-size:9px;margin-top:12px}
 @media(max-width:600px){
  main{margin:10px;padding:12px}
- .grid2,.report-meta{grid-template-columns:1fr}
+ .grid2{grid-template-columns:1fr}
  .report-summary{grid-template-columns:repeat(2,1fr)}
  .report-signatures{gap:5px}
  .report-sheet{padding:5px}
@@ -1486,14 +1487,18 @@ function renderReports(term,session,teacherName,onlyStudentId){
    <h3 class="report-title">${escapeHTML(reportSettings.report_title||"STUDENT REPORT SHEET")}</h3>
 
    <div class="report-meta">
-    <p><b>Student Name:</b> ${escapeHTML(student.full_name)}</p>
-    <p><b>Registration No:</b> ${escapeHTML(student.registration_number||"Not provided")}</p>
-    <p><b>Class:</b> ${escapeHTML(className)}</p>
-    <p><b>House:</b> ${escapeHTML(student.house||"Not provided")}</p>
-    <p><b>Academic Session:</b> ${escapeHTML(session)}</p>
-    <p><b>Term:</b> ${escapeHTML(term)}</p>
+    <div class="report-meta-column">
+     <p><b>Student Name:</b> ${escapeHTML(student.full_name)}</p>
+     <p><b>Class:</b> ${escapeHTML(className)}</p>
+     <p><b>Academic Session:</b> ${escapeHTML(session)}</p>
+     ${reportSettings.vacation_date?`<p><b>School Vacation Date:</b> ${escapeHTML(new Date(reportSettings.vacation_date+"T00:00:00").toLocaleDateString("en-GB"))}</p>`:""}
+    </div>
+    <div class="report-meta-column">
+     <p><b>Registration Number:</b> ${escapeHTML(student.registration_number||"Not provided")}</p>
+     <p><b>House:</b> ${escapeHTML(student.house||"Not provided")}</p>
+     <p><b>Term:</b> ${escapeHTML(term)}</p>
+    </div>
    </div>
-   ${reportSettings.vacation_date?`<p style="font-size:11px;margin:5px 0"><b>School Vacation Date:</b> ${escapeHTML(new Date(reportSettings.vacation_date+"T00:00:00").toLocaleDateString("en-GB"))}</p>`:""}
 
    <table>
     <thead>
