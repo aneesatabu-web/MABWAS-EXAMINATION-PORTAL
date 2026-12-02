@@ -815,7 +815,7 @@ $("saveResultBtn").onclick=async()=>{
   .eq("student_id",student_id).eq("subject_id",subject_id).eq("term",term).eq("session",session).maybeSingle();
  if(check){showMessage(check.message);return}
  if(existing?.is_approved){showMessage("This result is approved. Admin must unlock it first.");return}
- const values={student_id,subject_id,term,session,ca1,ca2,exam,total:ca1+ca2+exam,class_id:cid};
+ const values={student_id,subject_id,term,session,ca1,ca2,exam,class_id:cid};
  const r=existing?await supabaseClient.from("results").update(values).eq("id",existing.id).eq("is_approved",false).select().single():
   await supabaseClient.from("results").insert(values).select().single();
  if(r.error){showMessage("Save error: "+r.error.message);return}
