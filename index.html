@@ -292,8 +292,12 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 <label>School Name</label><input id="rsSchoolName">
 <label>School Address</label><input id="rsSchoolAddress">
 <label>School Phone Number</label><input id="rsSchoolPhone">
-<label>School Logo Image URL (optional)</label><input id="rsLogo" placeholder="Paste a public image URL">
-<img id="rsLogoPreview" class="preview-image" hidden alt="School logo preview">
+<label>Upload School Logo (PNG, JPG or WEBP)</label>
+<div class="upload-box">
+ <input type="file" id="schoolLogoFile" accept="image/png,image/jpeg,image/webp,image/*">
+ <img id="rsLogoPreview" class="preview-image" hidden alt="School logo preview">
+ <p id="schoolLogoStatus" class="small">No new logo selected.</p>
+</div>
 <p class="small">Logo size and position can be adjusted below.</p>
 <div class="grid2">
  <div><label>Logo Width (px)</label><input type="number" id="rsLogoWidth" min="30" max="300"></div>
@@ -969,9 +973,9 @@ function showImagePreview(file,inputId,imageId,statusId){
  status.textContent="Image selected. Preview shown above.";
 }
 
-$("rsLogo").oninput=()=>{
- const url=$("rsLogo").value.trim(),img=$("rsLogoPreview");
- if(url){img.src=url;img.hidden=false;}else{img.hidden=true;img.removeAttribute("src");}
+$("schoolLogoFile").onchange=()=>{
+ showImagePreview($("schoolLogoFile").files[0],"schoolLogoFile",
+  "rsLogoPreview","schoolLogoStatus");
 };
 
 $("headmasterSignatureFile").onchange=()=>{
@@ -1017,9 +1021,8 @@ async function loadReportSettings(){
  $("rsSchoolName").value=data.school_name||"";
  $("rsSchoolAddress").value=data.school_address||"";
  $("rsSchoolPhone").value=data.school_phone||"";
- $("rsLogo").value=data.school_logo_url||"";
- if(data.school_logo_url){$("rsLogoPreview").src=data.school_logo_url;$("rsLogoPreview").hidden=false;}
- else{$("rsLogoPreview").hidden=true;$("rsLogoPreview").removeAttribute("src");}
+ setSavedImage(data.school_logo_url||null,"rsLogoPreview","schoolLogoStatus","School logo");
+ $("schoolLogoFile").value="";
  $("rsLogoWidth").value=data.logo_width??75;
  $("rsLogoHeight").value=data.logo_height??75;
  $("rsLogoX").value=data.logo_x??0;
@@ -1067,8 +1070,11 @@ $("saveReportSettingsBtn").onclick=async()=>{
  const b=$("saveReportSettingsBtn");b.disabled=true;b.textContent="Saving...";
  try{
   let hmUrl=headmasterSignatureUrl,eoUrl=examOfficerSignatureUrl;
+  let logoUrl=reportSettings?.school_logo_url||null;
+  const logoFile=$("schoolLogoFile").files[0];
   const hmFile=$("headmasterSignatureFile").files[0];
   const eoFile=$("examOfficerSignatureFile").files[0];
+  if(logoFile)logoUrl=await uploadSignature(logoFile,"school-logo");
   if(hmFile)hmUrl=await uploadSignature(hmFile,"headmaster");
   if(eoFile)eoUrl=await uploadSignature(eoFile,"examination-officer");
 
@@ -1086,7 +1092,7 @@ $("saveReportSettingsBtn").onclick=async()=>{
    school_name:$("rsSchoolName").value.trim(),
    school_address:$("rsSchoolAddress").value.trim(),
    school_phone:$("rsSchoolPhone").value.trim(),
-   school_logo_url:$("rsLogo").value.trim(),
+   school_logo_url:logoUrl,
    logo_width:Math.max(30,Math.min(300,Number($("rsLogoWidth").value)||75)),
    logo_height:Math.max(30,Math.min(300,Number($("rsLogoHeight").value)||75)),
    logo_x:Math.max(-250,Math.min(250,Number($("rsLogoX").value)||0)),
