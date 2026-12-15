@@ -55,6 +55,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
 .report-summary div{border:1px solid #777;padding:8px 4px;text-align:center;font-size:11px;line-height:1.4}
 .report-comments{border:1px solid #aaa;padding:8px;margin:7px 0;font-size:11px;line-height:1.35}
 .report-comments p{margin:3px 0}
+.report-next-term{font-size:13px!important;font-weight:600;margin:6px 0!important;line-height:1.4}
 .report-signatures{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;text-align:center}
 .signature-image{height:48px;max-width:130px;max-height:48px;object-fit:contain;display:block;margin:0 auto 5px}
 .signature-line{border-top:1px solid #222;padding-top:6px;margin-top:4px;font-size:12px;min-height:25px}
@@ -70,6 +71,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
  .report-school-info h2{font-size:17px}
  .report-school-info p{font-size:9px}
  .report-meta{font-size:8px}
+ .report-next-term{font-size:10px!important}
 }
 @page{size:A4 portrait;margin:0}
 @media print{
@@ -96,6 +98,7 @@ label{display:block;text-align:left;margin-top:8px;font-weight:bold}
  .report-sheet th,.report-sheet td{padding:5px 4px}
  .report-summary div{font-size:9pt;padding:7px 3px}
  .report-comments{font-size:9pt}
+ .report-next-term{font-size:12pt!important;font-weight:600}
  .signature-line{font-size:10pt}
 }
 </style>
@@ -704,7 +707,9 @@ async function loadStudentsList(){
   const e=document.createElement("button");e.textContent="Edit Student";e.onclick=()=>editStudent(s);
   const t=document.createElement("button");t.className=s.is_active?"danger":"success";
   t.textContent=s.is_active?"Deactivate Student":"Reactivate Student";t.onclick=()=>changeStudentStatus(s);
-  card.append(n,reg,house,st,e,t);list.append(card);
+  const del=document.createElement("button");del.className="danger";
+  del.textContent="Delete Student Permanently";del.onclick=()=>deleteStudentPermanently(s);
+  card.append(n,reg,house,st,e,t,del);list.append(card);
  });
 }
 function resetStudentForm(){
@@ -735,6 +740,25 @@ async function changeStudentStatus(s){
  const {error}=await supabaseClient.from("students").update({is_active:!s.is_active}).eq("id",s.id).eq("class_id",cid);
  if(error)showMessage(error.message);
  else{showMessage("Student status updated.");await loadStudentsList()}
+}
+async function deleteStudentPermanently(s){
+ const cid=studentClassId();
+ if(!cid||!s?.id)return;
+ if(currentProfile?.role!=="admin"&&currentProfile?.role!=="teacher")return;
+ if(currentProfile.role==="teacher"&&cid!==currentProfile.class_id){
+  showMessage("You can only delete students in your assigned class.");return;
+ }
+ const warning="WARNING: This will permanently delete "+s.full_name+
+  " and all associated results, report assessments and class history. This action cannot be undone.\\n\\nContinue?";
+ if(!confirm(warning))return;
+ showMessage("Deleting student and associated records...");
+ const {error}=await supabaseClient.rpc("delete_student_safely",{p_student_id:s.id});
+ if(error){
+  showMessage("Could not delete student: "+error.message);return;
+ }
+ if($("editStudentId").value===s.id)resetStudentForm();
+ showMessage(s.full_name+" and all associated records were permanently deleted.");
+ await loadStudentsList();
 }
 $("refreshStudentsBtn").onclick=loadStudentsList;
 $("backFromStudentsBtn").onclick=backDashboard;
@@ -1455,10 +1479,10 @@ function renderReports(term,session,teacherName,onlyStudentId){
    `<p style="font-size:9px;margin:4px 0"><b>Promotion Status:</b> ${escapeHTML(assessment.promotion_status||"—")}</p>`
   );
   if(opts.show_next_term_date)comments.push(
-   `<p style="font-size:9px;margin:4px 0"><b>Next Term Begins:</b> ${escapeHTML(reportSettings.next_term_date?new Date(reportSettings.next_term_date+"T00:00:00").toLocaleDateString("en-GB"):"—")}</p>`
+   `<p class="report-next-term"><b>Next Term Begins:</b> ${escapeHTML(reportSettings.next_term_date?new Date(reportSettings.next_term_date+"T00:00:00").toLocaleDateString("en-GB"):"—")}</p>`
   );
   if(opts.show_fees)comments.push(
-   `<p style="font-size:9px;margin:4px 0"><b>Next Term School Fees:</b> ${money(reportSettings.next_term_school_fees)}</p>`
+   `<p class="report-next-term"><b>Next Term School Fees:</b> ${money(reportSettings.next_term_school_fees)}</p>`
   );
 
   const logo=reportSettings.school_logo_url?
